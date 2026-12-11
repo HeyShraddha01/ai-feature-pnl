@@ -111,7 +111,43 @@ def stage_excel() -> None:
 
 def stage_simulate() -> None:
     """Replay conversations under P0/P1/P2 policies (Phase 6)."""
-    _noop("simulate")
+    import pathlib
+
+    import pandas as pd
+
+    from src.config import load_policies, load_slos
+    from src.metrics.slo import slo_statuses
+    from src.simulate.replay import compare_policies, replay_under_policy, sensitivity_dispute_cutoff
+
+    ai = pd.read_parquet("data/ai_events.parquet")
+    outcomes = pd.read_parquet("data/outcomes.parquet")
+    policies = load_policies()
+    slos = load_slos()
+
+    out_dir = pathlib.Path("outputs")
+    cmp = compare_policies(ai, outcomes, policies)
+    cmp.to_csv(out_dir / "policy_comparison.csv", index=False)
+
+    status_rows = []
+    p95 = ai.latency_ms.quantile(0.95)
+    for policy in ("P0", "P1", "P2"):
+        base = replay_under_policy(ai, outcomes, policy, policies)
+        resolved = int(base.still_resolved_7d.sum())
+        metrics = {
+            "cost_per_resolved": float(base.new_cost.sum()) / resolved,
+            "resolution_rate_7d": float(base.still_resolved_7d.mean()),
+            "repeat_contact_rate": float(base.repeat_contact_7d.sum()) / max(int((base.outcome == "resolved").sum()), 1),
+            "share_capped": float(base.capped.mean()),
+            "p95_latency_ms": float(p95),
+        }
+        st = slo_statuses(metrics, slos)
+        st["policy"] = policy
+        status_rows.append(st)
+    pd.concat(status_rows).to_csv(out_dir / "slo_status_by_policy.csv", index=False)
+
+    sens = sensitivity_dispute_cutoff(ai, outcomes, policies)
+    sens.to_csv(out_dir / "policy_sensitivity.csv", index=False)
+    print(f"[run] simulate: wrote policy_comparison.csv, slo_status_by_policy.csv, policy_sensitivity.csv")
 
 
 def stage_experiment() -> None:
