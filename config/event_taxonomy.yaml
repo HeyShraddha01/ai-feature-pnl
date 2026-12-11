@@ -1,0 +1,154 @@
+# config/event_taxonomy.yaml
+# Telemetry contract — events, properties and owners (ADR 0001 join key; ADR 0003
+# privacy). Source: Brief §4 Step 1 ("the minimum fields every AI call must log") and
+# §5.1, extended with the Phase 2 data-model tables. Designed where the v2 brief's §5.1
+# is unavailable (see docs/decision_log.md).
+#
+# Privacy (R4 / ADR 0003): no chat text, names, phone numbers, VPAs or account numbers
+# anywhere; amounts are stored only as bands; all identifiers are opaque synthetic ids.
+#
+# Property schema:
+#   type        id | string | int | float | bool | enum | timestamp
+#   required    true | false
+#   allowed     value list (enum) or a range note (int/float)
+#   owner       PM | Engineering | Analytics | Finance | Risk
+#   reason      one line: what metric or decision it feeds
+#
+# tool_names maps the event to how it would be named in GA4 / Firebase / Mixpanel /
+# Amplitude (Brief §5.1 mapping requirement).
+
+version: 1
+
+events:
+  app_session:
+    owner: Analytics
+    description: One row per app foreground session; denominator for DAU/MAU and retention.
+    tool_names:
+      ga4: session_start
+      firebase: session_start
+      mixpanel: $mp_session_start
+      amplitude: Session Start
+    properties:
+      user_id:    {type: id, required: true, owner: Engineering, reason: "join to users for segment/cohort cuts"}
+      ts:         {type: timestamp, required: true, owner: Engineering, reason: "time window for DAU/MAU and retention"}
+      platform:   {type: enum, required: true, allowed: [android, ios], owner: Analytics, reason: "platform drop-off and retention cuts"}
+
+  payment_attempt:
+    owner: Analytics
+    description: One row per UPI payment attempt; top of the payment funnel and transaction frequency.
+    tool_names:
+      ga4: upi_payment_attempt
+      firebase: upi_payment_attempt
+      mixpanel: Payment Attempt
+      amplitude: Payment Attempt
+    properties:
+      payment_id:         {type: id, required: true, owner: Engineering, reason: "unique key for the attempt"}
+      user_id:            {type: id, required: true, owner: Engineering, reason: "join to users for segment cuts"}
+      journey_id:         {type: id, required: true, owner: Engineering, reason: "join key linking cost to outcome (ADR 0001)"}
+      ts:                 {type: timestamp, required: true, owner: Engineering, reason: "ordering and time windows"}
+      status:             {type: enum, required: true, allowed: [success, failed, pending], owner: Analytics, reason: "top-of-funnel outcome"}
+      failure_reason_code: {type: enum, required: false, allowed: [BANK_TIMEOUT, INSUFFICIENT_FUNDS, TECHNICAL_DECLINE, BENEFICIARY_NOT_FOUND, DAILY_LIMIT, OTHER], owner: PM, reason: "drives the assistant's explanation and intent detection (designed)"}
+      amount_band:        {type: enum, required: true, allowed: [lt_100, 100_500, 500_2000, 2000_10000, gt_10000], owner: PM, reason: "value of the failed payment, stored only as a band (R4)"}
+      platform:           {type: enum, required: true, allowed: [android, ios], owner: Analytics, reason: "drop-off cuts"}
+      app_version:        {type: string, required: true, owner: Engineering, reason: "release-gate and experiment cohorting"}
+
+  help_entry:
+    owner: PM
+    description: One row per time a user opens the AI assistant from the failure/pending screen.
+    tool_names:
+      ga4: upi_help_entry
+      firebase: upi_help_entry
+      mixpanel: Help Opened
+      amplitude: Help Opened
+    properties:
+      user_id:     {type: id, required: true, owner: Engineering, reason: "segment cuts"}
+      journey_id:  {type: id, required: true, owner: Engineering, reason: "join to payment_attempt, ai_turn, outcome"}
+      ts:          {type: timestamp, required: true, owner: Engineering, reason: "time between failure and help"}
+      entry_source: {type: enum, required: true, allowed: [failure_screen, pending_screen], owner: PM, reason: "which surface triggered help"}
+      intent:      {type: enum, required: false, allowed: [status_lookup, failure_explanation, dispute_money_lost, unclear_repeat], owner: PM, reason: "routes the conversation to a policy (ADR 0007)"}
+
+  ai_turn:
+    owner: Engineering
+    description: One row per AI model turn within a help conversation; the cost side of the P&L.
+    tool_names:
+      ga4: ai_turn
+      firebase: ai_turn
+      mixpanel: AI Turn
+      amplitude: AI Turn
+    properties:
+      journey_id:    {type: id, required: true, owner: Engineering, reason: "join to outcome (ADR 0001)"}
+      feature_id:    {type: string, required: true, owner: Engineering, reason: "which AI feature incurred the cost"}
+      turn_number:   {type: int, required: true, owner: Engineering, reason: "loop detection and conversation length"}
+      intent:        {type: enum, required: true, allowed: [status_lookup, failure_explanation, dispute_money_lost, unclear_repeat], owner: PM, reason: "model-tier policy routing and concentration analysis"}
+      model_tier:    {type: enum, required: true, allowed: [small, mid, top], owner: Engineering, reason: "cost per tier; detect simple intents served by top tier"}
+      input_tokens:  {type: int, required: true, owner: Engineering, reason: "cost computation"}
+      output_tokens: {type: int, required: true, owner: Engineering, reason: "cost computation"}
+      cached_tokens: {type: int, required: true, owner: Engineering, reason: "caching is a cost lever"}
+      cost_inr:      {type: float, required: true, owner: Finance, reason: "AI cost in rupees; sum = total AI cost"}
+      latency_ms:    {type: int, required: true, owner: Engineering, reason: "p95 latency guardrail"}
+      retry_count:   {type: int, required: true, owner: Engineering, reason: "retry overhead inflates cost (1 + retry overhead)"}
+
+  outcome:
+    owner: Analytics
+    description: One row per help conversation (journey); the value side of the P&L.
+    tool_names:
+      ga4: upi_help_outcome
+      firebase: upi_help_outcome
+      mixpanel: Help Outcome
+      amplitude: Help Outcome
+    properties:
+      journey_id:        {type: id, required: true, owner: Engineering, reason: "join to ai_turn and payment_attempt (ADR 0001)"}
+      outcome:           {type: enum, required: true, allowed: [resolved, escalated, abandoned], owner: PM, reason: "primary outcome classification (ADR 0002)"}
+      recovered_24h:     {type: bool, required: true, owner: Analytics, reason: "24h recovery — the A/B primary metric"}
+      repeat_contact_7d: {type: bool, required: true, owner: Analytics, reason: "repeat-contact rate SLO"}
+      still_resolved_7d: {type: bool, required: true, owner: Analytics, reason: "north-star resolution metric (ADR 0002)"}
+
+  nudge_sent:
+    owner: PM
+    description: One row per settle-nudge sent; supports holdout-based campaign attribution.
+    tool_names:
+      ga4: settle_nudge
+      firebase: settle_nudge
+      mixpanel: Nudge Sent
+      amplitude: Nudge Sent
+    properties:
+      user_id:      {type: id, required: true, owner: Engineering, reason: "holdout assignment"}
+      journey_id:   {type: id, required: true, owner: Engineering, reason: "join to the payment being nudged"}
+      sent_ts:      {type: timestamp, required: true, owner: Engineering, reason: "timing of the nudge"}
+      holdout_flag: {type: bool, required: true, owner: PM, reason: "holdout group for incremental lift"}
+      opened:       {type: bool, required: true, owner: PM, reason: "open rate and attribution"}
+
+  experiment_assignment:
+    owner: PM
+    description: One row per user assigned to an experiment variant; A/B denominator.
+    tool_names:
+      ga4: experiment_assignment
+      firebase: experiment_assignment
+      mixpanel: $experiment_started
+      amplitude: Experiment Assignment
+    properties:
+      user_id:       {type: id, required: true, owner: Engineering, reason: "assignment unit"}
+      experiment_id: {type: string, required: true, owner: PM, reason: "which experiment"}
+      variant:       {type: enum, required: true, allowed: [control, treatment], owner: PM, reason: "arm label"}
+      ts:            {type: timestamp, required: true, owner: Engineering, reason: "assignment time"}
+
+  lending_application:
+    owner: PM
+    description: One row per merchant lending application; lending P&L and segment sizing.
+    tool_names:
+      ga4: lending_application
+      firebase: lending_application
+      mixpanel: Lending Application
+      amplitude: Lending Application
+    properties:
+      merchant_id:      {type: id, required: true, owner: Engineering, reason: "join to merchants for segment"}
+      started:          {type: bool, required: true, owner: PM, reason: "funnel step: started"}
+      completed:        {type: bool, required: true, owner: PM, reason: "funnel step: completed"}
+      approved:         {type: bool, required: true, owner: PM, reason: "funnel step: approved (loan count)"}
+      ticket_inr:       {type: float, required: true, owner: Finance, reason: "loan ticket for disbursal"}
+      ai_check_cost_inr: {type: float, required: true, owner: Finance, reason: "AI document-checking cost; cost per approved loan"}
+
+# Entity/dimension tables referenced by events (modelled in Phase 2 data, not events):
+#   users       (user_id, user_segment, tenure_band, platform, app_version, language, city_tier)
+#   merchants   (merchant_id, segment, eligible_flag)
+#   support_costs (month, human_cost_per_contact, escalated_case_cost)
