@@ -95,8 +95,12 @@ outcomes:
 
 support_costs:
   human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §7.2)
-  escalated_case_cost: 60.0       # INR of one human contact that was NOT avoided on an
-                                  # escalated case (same cost unit; keeps the P&L positive)
+  escalated_case_cost: 150.0      # INR of one human-handled escalated case (a dispute
+                                  # needs a senior agent + investigation, so ~2.5x the
+                                  # simple contact). Justified independently of the
+                                  # result, NOT tuned to make the P&L positive.
+                                  # TODO(source): cite a CX cost-per-contact / dispute
+                                  # handling benchmark and replace this placeholder.
 
 economics:
   fixed_tooling_cost: 100000.0    # fixed monthly cost of AI tooling/monitoring (Brief §7.2 cost side)

@@ -32,7 +32,9 @@ def test_scorecard_economics_is_internally_consistent(generated_data):
     margin = sc.loc["Net margin (INR)", "value"]
     assert abs(resolved_cost - 21.8) / 21.8 <= 0.05
     assert abs(margin - (value - cost - escalation)) <= 1.0
-    assert margin > 0
+    # The full view is deliberately negative: escalation at ₹150 (ADR 0004, TODO(source))
+    # exceeds the value avoided. The simple view (₹21,00,000) lives in the worked example.
+    assert margin < 0
 
 
 def test_scorecard_flags_retention_as_assumed(generated_data):

@@ -14,6 +14,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from src.metrics.pnl import WORKED, sensitivity, worked_example
+from src.config import load_assumptions
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "outputs"
 
@@ -25,17 +26,18 @@ def build_workbook(path: pathlib.Path | None = None) -> pathlib.Path:
     path = path or (OUT / "unit_economics.xlsx")
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    a = load_assumptions()
     wb = Workbook()
-    _inputs_sheet(wb)
+    _inputs_sheet(wb, a)
     _pnl_sheet(wb)
     _worked_example_sheet(wb)
-    _sensitivity_sheet(wb)
+    _sensitivity_sheet(wb, a)
     _notes_sheet(wb)
     wb.save(path)
     return path
 
 
-def _inputs_sheet(wb: Workbook) -> None:
+def _inputs_sheet(wb: Workbook, a: dict) -> None:
     ws = wb.active
     ws.title = "Inputs"
     ws["A1"] = "Input"
@@ -46,8 +48,8 @@ def _inputs_sheet(wb: Workbook) -> None:
         ("resolved_rate", 0.55),
         ("human_cost_avoided_per_resolution_inr", 60.0),
         ("escalation_rate", 0.25),
-        ("escalated_case_cost_inr", 60.0),
-        ("fixed_tooling_cost_inr", 100_000.0),
+        ("escalated_case_cost_inr", a["support_costs"]["escalated_case_cost"]),
+        ("fixed_tooling_cost_inr", a["economics"]["fixed_tooling_cost"]),
     ]
     for i, (name, value) in enumerate(rows, start=2):
         ws[f"A{i}"] = name
@@ -105,7 +107,7 @@ def _worked_example_sheet(wb: Workbook) -> None:
     _widths(ws, (46, 16))
 
 
-def _sensitivity_sheet(wb: Workbook) -> None:
+def _sensitivity_sheet(wb: Workbook, a: dict) -> None:
     ws = wb.create_sheet("Sensitivity")
     ws["A1"] = "Scenario"
     ws["B1"] = "Net margin (INR)"
@@ -116,7 +118,8 @@ def _sensitivity_sheet(wb: Workbook) -> None:
     for c in ("A1", "B1", "C1"):
         ws[c].font = Font(color="FFFFFF", bold=True)
     df = sensitivity(WORKED["conversations"], WORKED["avg_cost"], 0.55, WORKED["human_cost"],
-                     WORKED["escalation_rate"], WORKED["escalated_case_cost"], 100_000.0)
+                     WORKED["escalation_rate"], WORKED["escalated_case_cost"],
+                     a["economics"]["fixed_tooling_cost"])
     for i, row in enumerate(df.itertuples(index=False), start=2):
         ws[f"A{i}"] = row.scenario
         ws[f"B{i}"] = round(row.net_margin, 0)

@@ -45,6 +45,19 @@ achieved by choosing the *parameters* (token prices, turns-per-intent) so the mo
 output lands inside tolerance — verified by `tests/test_calibration.py`, not by
 post-processing. Money appears only as `amount_band` (R4).
 
+## Assumption note: escalation cost (reverted in follow-up)
+
+`support_costs.human_cost_per_contact = 60` is the brief's value-avoided figure. The
+accompanying `support_costs.escalated_case_cost` is an escalated case's human cost — a
+case the AI did **not** resolve, so the ₹60 was not avoided, and (being a dispute with
+money lost) it needs a senior agent plus investigation, costing more than a simple
+contact. It is set to **₹150 (2.5× a simple contact)** as a placeholder justified
+independently of the result, not tuned to make the P&L positive.
+**TODO(source)**: cite a CX cost-per-contact / dispute-handling benchmark and replace
+this placeholder. This value was first set to ₹60 to keep the P&L positive — that is
+the "synthetic data proves its own conclusion" anti-pattern the brief names, and it was
+reverted (see `docs/05_unit_economics.md`, "Simple view vs full view").
+
 ## Where it lives
 `src/generate/generate.py` (functions `generate_all`, `_gen_payments`, `_gen_ai_events`,
 `_gen_outcomes`, …), `src/config.py` (`load_assumptions`), `config/assumptions.yaml`,

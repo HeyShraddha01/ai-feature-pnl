@@ -11,7 +11,7 @@ import pandas as pd
 
 # The worked example from Brief §7.2 — the simple view, escalation NOT counted.
 WORKED = dict(conversations=100_000, avg_cost=12.0, resolved=55_000,
-              human_cost=60.0, escalation_rate=0.25, escalated_case_cost=60.0)
+              human_cost=60.0, escalation_rate=0.25, escalated_case_cost=150.0)
 
 
 def unit_model(conversations: float, avg_cost: float, resolved: float, human_cost: float,
