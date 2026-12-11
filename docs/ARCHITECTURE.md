@@ -7,27 +7,28 @@ error handling, security/privacy and scale notes.
 
 | Entry point | What it calls |
 |-------------|---------------|
-| `python3 run.py data` | `src.generate.generate.generate_all()` → writes 10 Parquet tables to `data/` |
+| `python3 run.py data` | `src.generate.generate.generate_all()` → 10 Parquet tables in `data/` |
 | `python3 run.py all` | runs `data → sql → metrics → excel → simulate → experiment → sizing → app → test` in order (ADR 0009) |
-| `python3 -m pytest` | `tests/` (calibration, privacy, join-key, config validation, smoke) |
+| `python3 -m pytest` | `tests/` (calibration, privacy, sql-vs-python, worked example, slo, simulation, power, sizing, rice, adr, config, smoke) |
+| `streamlit run app/dashboard.py` | `app/dashboard.py` → six tabs, each labelled "Synthetic, illustrative" |
 
 ## Module map
 
 | Path | One responsibility | Imports from |
 |------|--------------------|--------------|
-| `config/*.yaml` | every PM-owned number and schema (assumptions, taxonomy, + policies/slos later) | — |
+| `config/*.yaml` | every PM-owned number and schema | — |
 | `src/config.py` | load + validate config files, fail naming the bad key | PyYAML |
 | `src/generate/` | synthetic data generator (ADR 0004) | `src.config`, numpy, pandas |
-| `src/metrics/` | funnel/cohort/P&L/SLO calculators; currently the cost-to-outcome join (ADR 0010) | `src.config`, pandas |
-| `src/simulate/` | policy replay (Phase 6) | — |
-| `src/experiment/` | power calc, A/B readout, attribution (Phase 7) | — |
-| `src/sizing/` | lending segment sizing (Phase 8) | — |
-| `src/export/` | Excel workbook, Jira CSV (Phases 5, 9) | — |
-| `sql/` | one business question per file, run via DuckDB (Phase 3) | — |
-| `app/dashboard.py` | Streamlit dashboard (Phase 10) | — |
+| `src/metrics/` | funnel, retention, engagement, P&L, SLO calculators | `src.config`, pandas, scipy |
+| `src/simulate/` | policy replay P0/P1/P2 (ADR 0007/0012/0008) | `src.config`, pandas, numpy |
+| `src/experiment/` | power, A/B readout, holdout attribution (ADR 0008) | `src.metrics.slo`, scipy, pandas |
+| `src/sizing/` | lending segment sizing | `src.config`, pandas |
+| `src/export/` | Excel workbook, RICE + Jira CSV, deck charts | `src.metrics.pnl`, `src.sizing`, openpyxl, matplotlib |
+| `sql/` | one business question per file, run via DuckDB | data/*.parquet |
+| `app/dashboard.py` | Streamlit dashboard (funnel-first) | `src.*`, streamlit, plotly |
 
-No cycles: `src/config.py` depends on nothing internal; `generate` and `metrics` read it;
-later modules read `generate`'s Parquet outputs, not its internals.
+No cycles: `src/config.py` depends on nothing internal; `metrics`, `simulate`,
+`experiment`, `sizing`, `export` read config and the Parquet outputs; `app` imports them.
 
 ## Data flow
 

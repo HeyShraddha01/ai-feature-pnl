@@ -211,8 +211,21 @@ def stage_sizing() -> None:
 
 
 def stage_app() -> None:
-    """Dashboard. Interactive, so `all` only reports the launch command (Phase 10)."""
-    print("[run] app: launch with `streamlit run app/dashboard.py` (not started here)")
+    """Generate the deck charts and report the dashboard launch command (Phase 10)."""
+    import pathlib
+
+    import pandas as pd
+
+    from src.config import load_assumptions, load_slos
+    from src.export.charts import build_all_charts
+
+    names = ("users", "payments", "app_events", "ai_events", "outcomes",
+             "support_costs", "experiment_assignments", "nudges", "merchants",
+             "lending_applications")
+    d = {n: pd.read_parquet(f"data/{n}.parquet") for n in names}
+    charts = build_all_charts(d, load_assumptions(), load_slos())
+    print(f"[run] app: wrote {len(charts)} charts to outputs/charts/")
+    print("[run] app: launch the dashboard with `streamlit run app/dashboard.py`")
 
 
 def stage_test() -> None:
