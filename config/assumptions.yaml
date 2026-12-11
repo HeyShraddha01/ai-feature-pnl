@@ -1,0 +1,136 @@
+# config/assumptions.yaml
+# Every synthetic number lives here with a one-line reason (R5). The generator must hit
+# the Phase 2 calibration targets within +/-2% at the default seed. All data is
+# synthetic and illustrative (R1/R3); nothing here is real or company data (R2).
+
+seed: 42                    # fixed seed -> reproducible runs (R1)
+
+volume:
+  monthly_users: 200000             # distinct users transacting this month
+  monthly_payment_attempts: 500000  # top of funnel (attempts)
+  success_rate: 0.20                # share of attempts that succeed
+  failed_rate_of_nonsuccess: 0.75   # failed vs pending among non-success (rest = pending)
+  help_entry_rate: 0.25             # share of failed/pending screens that open help -> ~100k conversations
+
+user_segments:
+  first_time: 0.40        # new to UPI, low-end phone persona
+  regular: 0.45           # daily user
+  power: 0.15             # heavy / merchant persona
+
+platform:
+  android: 0.85
+  ios: 0.15
+
+tenure_bands: [new, 1_6mo, 6_12mo, 1yr_plus]
+tenure_share: [0.35, 0.25, 0.20, 0.20]
+
+language: [en, hi, ta, te, mr]        # UI language only — no chat text stored (R4)
+language_share: [0.30, 0.30, 0.15, 0.15, 0.10]
+
+city_tier: [tier1, tier2, tier3]
+city_tier_share: [0.30, 0.35, 0.35]
+
+failure_reasons:
+  BANK_TIMEOUT: 0.20           # upstream timeout; user confused about what to do
+  INSUFFICIENT_FUNDS: 0.15     # clear reason, lower help need
+  TECHNICAL_DECLINE: 0.25      # opaque reason, higher help need
+  BENEFICIARY_NOT_FOUND: 0.15  # wrong VPA/account (not stored, only the reason code)
+  DAILY_LIMIT: 0.10
+  OTHER: 0.15
+
+amount_bands: ["lt_100", "100_500", "500_2000", "2000_10000", "gt_10000"]
+amount_band_share: [0.25, 0.30, 0.25, 0.15, 0.05]
+
+intents: [status_lookup, failure_explanation, dispute_money_lost, unclear_repeat]
+intent_share: [0.40, 0.35, 0.10, 0.15]
+
+# Mean model turns per conversation, by intent. unclear_repeat is the looping intent:
+# its long tail is what creates the 35-45% cost concentration in the top 10% (Brief §2.1).
+turns_mean_per_intent:
+  status_lookup: 1.5
+  failure_explanation: 2.0
+  dispute_money_lost: 3.0
+  unclear_repeat: 10.0
+
+# Baseline "no policy" routing: which tier each intent's turns are served by.
+# status_lookup has 8% served by `top` — the wrong-tier simple-intent target (ADR 0007).
+routing:
+  status_lookup: {small: 0.92, top: 0.08}
+  failure_explanation: {mid: 1.0}
+  dispute_money_lost: {top: 1.0}
+  unclear_repeat: {mid: 1.0}
+
+model_tiers: [small, mid, top]
+
+# Token prices, INR per 1000 tokens. Cost is DERIVED from tokens x price so the policy
+# simulator (Phase 6) can re-derive cost under a token cap (ADR 0004/0007).
+price_per_1k_inr:
+  small: 0.5
+  mid: 3.9
+  top: 12.0
+cached_token_price_factor: 0.10   # cached tokens cost 10% of input price
+
+# Mean tokens per turn, per tier.
+tokens_mean:
+  small: {input: 300, output: 150, cached: 200}
+  mid:   {input: 500, output: 250, cached: 300}
+  top:   {input: 700, output: 350, cached: 300}
+
+retry:
+  retry_rate: 0.05            # share of turns that hit at least one retry
+  retry_overhead: 0.5         # each retry re-runs the call, adding 0.5x the turn cost
+
+latency_ms_mean:
+  small: 400
+  mid: 900
+  top: 2500
+
+outcomes:
+  resolved_rate: 0.60             # outcome = resolved at conversation end
+  escalation_rate: 0.25
+  abandonment_rate: 0.15          # resolved + escalated + abandoned = 1.0
+  resolution_rate_7d: 0.55        # still resolved after 7d (north star) = resolved - repeat
+  repeat_contact_rate_7d: 0.05    # share of conversations that resolve then contact again within 7d
+  recovery_24h_control: 0.30      # 24h recovery in control (~30% of help conversations)
+
+support_costs:
+  human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §6)
+  escalated_case_cost: 150.0      # extra INR cost of an escalated case (Brief §6 caveat)
+
+# Retention — ASSUMED, not discovered (R6/R14). Help users self-select, so the gap is
+# a config value, not a measured causal effect. See docs/assumptions_readme.md.
+retention:
+  d30_retention_control: 0.30     # matched non-help users transact again within 30d
+  d30_retention_help_lift: 0.02   # help users +2pp (documented as assumed)
+
+# Calibration check bounds (the generator must land inside these).
+cost_concentration:
+  top10_share_min: 0.35
+  top10_share_max: 0.45
+wrong_tier_simple_intent_rate: 0.08   # ~8% target
+
+# Lending (Brief §12): three segments. Exact counts fall out of these rates:
+#   approved = eligible * start_rate * approval_rate
+#   cost per approved = started * ai_check_cost_inr / approved
+lending_segments:
+  segment_a:
+    name: Active high-volume merchants
+    eligible: 40000
+    start_rate: 0.50
+    approval_rate: 0.40     # -> 8,000 approved; ticket 150,000 -> 120 cr
+    ticket_inr: 150000
+    ai_check_cost_inr: 40.0  # -> cost per approved loan = 100
+  segment_b:
+    name: Established mid-volume merchants
+    eligible: 30000
+    start_rate: 0.50
+    approval_rate: 0.30     # -> 4,500 approved; ticket 200,000 -> 90 cr
+    ticket_inr: 200000
+    ai_check_cost_inr: 20.1  # -> cost per approved loan = 67
+  segment_c:
+    name: New and small merchants
+    eligible: 16800
+    start_rate: 0.50
+    approval_rate: 0.20     # -> 1,680 approved; ticket 250,000 -> 42 cr
+    ticket_inr: 250000
+    ai_check_cost_inr: 28.6  # -> cost per approved loan = 143
