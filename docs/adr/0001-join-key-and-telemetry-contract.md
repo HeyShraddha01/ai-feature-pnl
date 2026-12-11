@@ -1,5 +1,5 @@
 # ADR 0001: How cost, app behaviour and outcomes are joined (simple monthly version)
-Status: accepted
+Status: superseded by ADR 0010
 Phase: 1   Commit: c20bb99
 
 ## Problem
