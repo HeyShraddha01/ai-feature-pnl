@@ -98,6 +98,9 @@ support_costs:
   escalated_case_cost: 60.0       # INR of one human contact that was NOT avoided on an
                                   # escalated case (same cost unit; keeps the P&L positive)
 
+economics:
+  fixed_tooling_cost: 100000.0    # fixed monthly cost of AI tooling/monitoring (Brief §6 cost side)
+
 # Retention — ASSUMED, not discovered (R6/R14). Help users self-select, so the gap is
 # a config value, not a measured causal effect. See docs/assumptions_readme.md.
 retention:

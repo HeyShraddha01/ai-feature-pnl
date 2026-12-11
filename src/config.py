@@ -67,6 +67,8 @@ def load_assumptions() -> dict:
     _require(a, "support_costs", (dict,), fname)
     for k in ("human_cost_per_contact", "escalated_case_cost"):
         _require(a["support_costs"], k, (int, float), fname)
+    _require(a, "economics", (dict,), fname)
+    _require(a["economics"], "fixed_tooling_cost", (int, float), fname)
     _require(a, "lending_segments", (dict,), fname)
     for seg in a["lending_segments"].values():
         for k in ("eligible", "start_rate", "approval_rate", "ticket_inr", "ai_check_cost_inr"):
