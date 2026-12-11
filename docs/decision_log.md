@@ -29,8 +29,7 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
 - **2025-12-11 — Keep the repo local with no git remote for now.** · Options: (a) init
   local only; (b) push to a GitHub repo. · Chose (a): no remote was specified and pushing
   is explicitly disallowed without asking; a remote can be added at the end. The repo is
-  created at `the project workspace/ai-feature-pnl/` (workspace-local, not the local disk — there is
-  nothing to clone; this is a fresh scaffold). **AUTONOMOUS DEFAULT — review.**
+  a fresh local scaffold (nothing to clone). **AUTONOMOUS DEFAULT — review.**
 
 - **2025-12-11 — Pin `duckdb==1.3.0` in `requirements.txt` now; install at Phase 3.**
   · Options: leave duckdb unpinned (violates R8/"pin versions"); install immediately
@@ -46,13 +45,12 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
 
 ## Cross-cutting: companion brief version (affects every phase)
 
-- **2025-12-11 — The build prompt cites `the v2 brief`, but only the
-  v1 concept doc existed at build time.** · Chose to proceed using v1 + the build
+- **2025-12-11 — The build prompt cites a v2 brief, but only the v1 concept doc existed
+  at build time.** · Chose to proceed using v1 + the build
   prompt's inline specifications + "own design" (v1 §14 says structures/metrics/thresholds
   are "your own design"). Everything designed on that basis was marked "designed (v2
   brief not available)". **AUTONOMOUS DEFAULT — review.**
-- **2025-12-11 (follow-up) — v2 is now available at
-  `the v2 brief`, and every "designed" item was
+- **2025-12-11 (follow-up) — the v2 brief became available and every "designed" item was
   reconciled against it.** · Updated to v2: the 7-step journey (§4), event taxonomy
   object-action names (§5.1), metric dictionary framing (§5.2), SQL query names and
   order q01–q11 (§8), the five SLOs — recovery SLO replaces p95 latency, which is now a
@@ -66,13 +64,14 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
 
 ## Phase 3
 
-- **2025-12-11 — DuckDB is installed in a workspace-local `.venv` (created with
+- **2025-12-11 — DuckDB is installed in a project-local `.venv` (created with
   `--system-site-packages`).** · Options: (a) `pip install duckdb` into the system
-  site-packages — fails with `EPERM` on `system site-packages` (the a restricted environment confines
-  writes to the workspace); (b) workspace venv. · Chose (b): the venv reuses the system
-  pandas/numpy/scipy/openpyxl/streamlit/plotly (via `--system-site-packages`) and adds
-  only duckdb, so the interpreter is `.venv/bin/python` and `make all` uses it. The
-  pinned `duckdb==1.3.0` resolved correctly. **AUTONOMOUS DEFAULT — review.**
+  site-packages — fails with `EPERM` on the system site-packages path (the sandbox
+  confines writes to the project directory); (b) project venv. · Chose (b): the venv
+  reuses the system pandas/numpy/scipy/openpyxl/streamlit/plotly (via
+  `--system-site-packages`) and adds only duckdb, so the interpreter is
+  `.venv/bin/python` and `make all` uses it. The pinned `duckdb==1.3.0` resolved
+  correctly. **AUTONOMOUS DEFAULT — review.**
 
 ## Phase 7
 

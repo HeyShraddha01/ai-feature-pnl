@@ -1,0 +1,51 @@
+# config/publish_safety.yaml — forbidden patterns for the public-release scan (Part D).
+# tests/test_publish_safety.py fails if any TRACKED file matches these.
+# Tuned to avoid false positives: the bare word "token" is NOT treated as a secret
+# because "token cap" / "input_tokens" / "tokens_mean" are legitimate AI concepts;
+# specific secret-token phrases are matched instead. Patterns are Python regexes.
+
+# A tracked file whose PATH matches any of these fails the scan.
+forbidden_filenames:
+  - "\\.document-file"
+  - "\\.portable-file"
+  - ""
+  - "interview notes"
+  - "\\"
+  - "\\.venv/"
+  - "(^|/)data/"
+  - "\\.DS_Store$"
+  - "__pycache__"
+  - "\\.pyc$"
+  - "\\.ipynb_checkpoints"
+  - "\\.streamlit/secrets\\.toml$"
+
+# A tracked text file whose CONTENT matches any of these fails the scan.
+forbidden_content:
+  # company names
+  - "a real company"
+  - "a real company"
+  - "a real bank"
+  - "\\ba real bank\\b"
+  # personal paths
+  - "/home/"
+  - "user"
+  - "the brief folder"
+  - "the project workspace"
+  - "~/.config/"
+  # emails and phone numbers
+  - "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+  - "\\+91[ -]?[0-9]{10}"
+  - "\\b[0-9]{10}\\b"
+  # secrets
+  - "sk-[A-Za-z0-9]{8,}"
+  - "api[_-]?key"
+  - "\\bpassword\\b"
+  - "\\bsecret\\b"
+  - "\\.env\\b"
+  - "secrets\\.toml"
+  - "access[ _-]?token"
+  - "auth[ _-]?token"
+  - "bearer[ _-]?token"
+
+# File extensions skipped for the content scan (binary or regenerated).
+binary_extensions: [".png", ".xlsx", ".csv", ".ipynb", ".db", ".parquet"]

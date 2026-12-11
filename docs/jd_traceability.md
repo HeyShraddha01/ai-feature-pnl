@@ -10,7 +10,7 @@ rationale (R10). Phase 10 final version.
 | Requirements into features and user stories | `config/event_taxonomy.yaml`, `docs/09_PRD.md`, `outputs/jira_backlog.csv` | telemetry contract, 4 user stories, epics+sprints | requirement → schema → story → sprint chain |
 | Expand lending to new segments using data | `src/sizing/segments.py`, `docs/08_lending_segment_sizing.md` | 3 segments sized, biggest vs best-next distinguished | data-driven opportunity sizing |
 | Agile delivery with engineering | `run.py`, `Makefile`, `outputs/jira_backlog.csv` | one-command staged pipeline + sprinted backlog | delivery discipline |
-| Collaborate with business, ops, finance, a real bank teams | `outputs/unit_economics.xlsx`, `docs/08_*.md` (risk sign-off), `docs/09_BRD.md` | live-formula model for finance; risk ownership named | cross-functional artefacts |
+| Collaborate with business, ops, finance and bank partner teams | `outputs/unit_economics.xlsx`, `docs/08_*.md` (risk sign-off), `docs/09_BRD.md` | live-formula model for finance; risk ownership named | cross-functional artefacts |
 | Monitor performance, feedback, improve | `src/metrics/scorecard.py`, `app/dashboard.py` (SLO tiles) | KPI scorecard + SLO status red/amber/green | continuous monitoring |
 | Define and track KPIs | `docs/03_metric_dictionary.md`, `src/metrics/*` | every metric with formula + grain + SQL/Python cross-check | KPIs defined before data, then reconciled |
 | Timely releases with customer focus | `config/slos.yaml`, `src/simulate/replay.py`, `docs/07_*.md` | release-gate rule (ship only if primary improves and no guardrail red) | customer experience guarded by economics |

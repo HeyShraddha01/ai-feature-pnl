@@ -34,7 +34,8 @@ plt.rcParams.update({"figure.dpi": 110, "font.size": 9})
 def _save(fig, name):
     OUT.mkdir(parents=True, exist_ok=True)
     fig.text(0.99, 0.01, LABEL, ha="right", va="bottom", fontsize=7, color="gray")
-    fig.savefig(OUT / name, bbox_inches="tight")
+    # metadata={"Software": None} strips the tEXt chunk so PNGs carry no text metadata.
+    fig.savefig(OUT / name, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
 
 

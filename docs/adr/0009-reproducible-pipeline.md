@@ -61,7 +61,7 @@ non-zero via argparse. `all` stops at the first failing stage (fail fast) rather
 continuing with stale inputs.
 
 ## Security and privacy
-The runner executes local Python only; it takes no network input and touches no secrets.
+The runner executes local Python only; it takes no network input and reads no external data.
 It writes only inside the repo (data/, outputs/). No credentials or auth are involved.
 
 ## Scale and performance

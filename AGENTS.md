@@ -1,15 +1,15 @@
 # AGENTS.md — AI Feature P&L (UPI Consumer Payments Portfolio)
 
-Project memory for any contributor and any contributor. The single source of truth for the
-rules, stack and layout below is `the build prompt` (the build prompt); this
-file is a faithful copy of its Sections 2–5 so the rules live in the repo.
+Project memory for any contributor. The single source of truth for the rules, stack and
+layout below is the build prompt; this file is a faithful copy of its Sections 2–5 so the
+rules live in the repo.
 
 ## Non-negotiable rules
 
 | # | Rule | Rationale |
 |---|------|-----------|
 | R1 | All data is synthetic, generated from `config/assumptions.yaml` with a fixed random seed. | Reproducible, and no real or company data can leak in. |
-| R2 | Never use, name or imitate internal data or systems of a real company, a real bank or any company. Do not claim any company has these features or problems. | The brief's disclaimer must stay true (Brief §20). |
+| R2 | Never use, name or imitate internal data or systems of any real company or bank. Do not claim any company has these features or problems. | The brief's disclaimer must stay true (Brief §20). |
 | R3 | Every chart, table and slide that shows a number carries the label **"Synthetic, illustrative"**. | Prevents synthetic results being read as real. |
 | R4 | No chat text, names, phone numbers, VPAs or account numbers in any table. Amounts are stored only as bands. | Privacy by design; mirrors DPDP Act thinking (Brief §5.1). |
 | R5 | Every assumption lives in `config/assumptions.yaml` with a one-line comment explaining it. No magic numbers in code. | Makes the "synthetic data proves itself" risk visible and testable (Brief §20). |
