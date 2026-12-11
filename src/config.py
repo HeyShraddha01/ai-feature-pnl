@@ -69,6 +69,9 @@ def load_assumptions() -> dict:
         _require(a["support_costs"], k, (int, float), fname)
     _require(a, "economics", (dict,), fname)
     _require(a["economics"], "fixed_tooling_cost", (int, float), fname)
+    _require(a, "experiment", (dict,), fname)
+    _require_probability(a["experiment"], "control_recovery", fname)
+    _require_probability(a["experiment"], "treatment_recovery_lift", fname)
     _require(a, "lending_segments", (dict,), fname)
     for seg in a["lending_segments"].values():
         for k in ("eligible", "start_rate", "approval_rate", "ticket_inr", "ai_check_cost_inr"):

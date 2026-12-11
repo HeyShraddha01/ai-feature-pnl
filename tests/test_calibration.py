@@ -50,7 +50,15 @@ def test_resolution_rate_7d(generated_data):
 def test_recovery_24h(generated_data):
     a = load_assumptions()
     outcomes = _read(generated_data, "outcomes")
-    assert abs(outcomes.recovered_24h.mean() - a["outcomes"]["recovery_24h_control"]) <= RATE_TOL
+    payments = _read(generated_data, "payments")
+    assignments = _read(generated_data, "experiment_assignments")
+    j2u = payments[["journey_id", "user_id"]].drop_duplicates()
+    m = outcomes.merge(j2u, on="journey_id").merge(assignments[["user_id", "variant"]], on="user_id")
+    control = m[m.variant == "control"]
+    assert abs(control.recovered_24h.mean() - a["experiment"]["control_recovery"]) <= RATE_TOL
+    treatment = m[m.variant == "treatment"]
+    expect_treat = a["experiment"]["control_recovery"] + a["experiment"]["treatment_recovery_lift"]
+    assert abs(treatment.recovered_24h.mean() - expect_treat) <= RATE_TOL
 
 
 def test_cost_concentration_top10(generated_data):

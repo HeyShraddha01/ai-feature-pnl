@@ -34,12 +34,12 @@ def generate_all(seed: int | None = None, data_dir: pathlib.Path | None = None) 
     users = _gen_users(a, rng)
     payments = _gen_payments(a, rng, users)
     help_journeys = _select_help_journeys(a, rng, payments)
+    experiment_assignments = _gen_experiment_assignments(a, rng, users)
     ai_events = _gen_ai_events(a, rng, help_journeys)
-    outcomes = _gen_outcomes(a, rng, help_journeys)
+    outcomes = _gen_outcomes(a, rng, help_journeys, experiment_assignments)
     payments = _add_retention_transactions(a, rng, payments, help_journeys)
     app_events = _gen_app_events(a, rng, users, payments, help_journeys)
     support_costs = _gen_support_costs(a)
-    experiment_assignments = _gen_experiment_assignments(a, rng, users)
     nudges = _gen_nudges(a, rng, payments)
     merchants, lending = _gen_lending(a, rng)
 
@@ -200,7 +200,8 @@ def _price(tiers: np.ndarray, price_map: dict) -> np.ndarray:
 
 # --- outcomes -----------------------------------------------------------------
 
-def _gen_outcomes(a: dict, rng: np.random.Generator, journeys: pd.DataFrame) -> pd.DataFrame:
+def _gen_outcomes(a: dict, rng: np.random.Generator, journeys: pd.DataFrame,
+                  experiment_assignments: pd.DataFrame) -> pd.DataFrame:
     n = len(journeys)
     o = a["outcomes"]
     outcome = rng.choice(
@@ -212,7 +213,16 @@ def _gen_outcomes(a: dict, rng: np.random.Generator, journeys: pd.DataFrame) -> 
     repeat = np.zeros(n, dtype=bool)
     repeat[resolved] = rng.random(resolved.sum()) < (o["repeat_contact_rate_7d"] / o["resolved_rate"])
     still_resolved = resolved & ~repeat
-    recovered = rng.random(n) < o["recovery_24h_control"]
+    # 24h recovery depends on the user's experiment arm: treatment lifts it by the MDE.
+    variant = (
+        journeys[["user_id"]]
+        .merge(experiment_assignments[["user_id", "variant"]], on="user_id", how="left")["variant"]
+        .fillna("control")
+    )
+    control = a["experiment"]["control_recovery"]
+    lift = a["experiment"]["treatment_recovery_lift"]
+    p_recovery = np.where((variant == "treatment").to_numpy(), control + lift, control)
+    recovered = rng.random(n) < p_recovery
     return pd.DataFrame({
         "journey_id": journeys["journey_id"].to_numpy(),
         "outcome": outcome,
@@ -325,14 +335,20 @@ def _gen_experiment_assignments(a: dict, rng: np.random.Generator, users: pd.Dat
 # --- nudges --------------------------------------------------------------------
 
 def _gen_nudges(a: dict, rng: np.random.Generator, payments: pd.DataFrame) -> pd.DataFrame:
+    """Settle-nudge campaign rows with an assumed recovery effect (Phase 7 attribution)."""
     failed = payments[payments.status == "failed"]
-    nudge = failed.sample(frac=0.20, random_state=int(a["seed"]))
+    n = a["nudge"]
+    nudge = failed.sample(frac=n["send_fraction"], random_state=int(a["seed"]))
+    holdout = rng.random(len(nudge)) < n["holdout_fraction"]
+    opened = np.where(holdout, False, rng.random(len(nudge)) < n["open_rate"])
+    recovered = rng.random(len(nudge)) < (n["base_recovery"] + n["opened_lift"] * opened)
     return pd.DataFrame({
         "user_id": nudge["user_id"].to_numpy(),
         "journey_id": nudge["journey_id"].to_numpy(),
         "sent_ts": nudge["ts"].to_numpy(),
-        "holdout_flag": rng.random(len(nudge)) < 0.10,
-        "opened": rng.random(len(nudge)) < 0.40,
+        "holdout_flag": holdout,
+        "opened": opened,
+        "recovered": recovered,
     })
 
 

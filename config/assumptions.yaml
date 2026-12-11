@@ -107,6 +107,20 @@ retention:
   d30_retention_control: 0.30     # matched non-help users transact again within 30d
   d30_retention_help_lift: 0.02   # help users +2pp (documented as assumed)
 
+# A/B experiment: the treatment effect on the primary metric (24h recovery) is a config
+# value (R5), so the readout has a real signal to detect at the power-calc sample size.
+experiment:
+  control_recovery: 0.30          # control-arm 24h recovery (matches recovery_24h_control)
+  treatment_recovery_lift: 0.03   # treatment improves recovery by +3pp (the MDE, Brief §11.2)
+
+# Settle-nudge campaign (Phase 7 attribution): assumed recovery rates (R6).
+nudge:
+  base_recovery: 0.20             # a failed payment recovers within 24h without a nudge
+  opened_lift: 0.06               # opening the nudge adds +6pp recovery (assumed)
+  send_fraction: 0.20             # share of failed payments that get a nudge
+  holdout_fraction: 0.10          # share held out of the nudge (control)
+  open_rate: 0.40                 # share of sent nudges that are opened
+
 # Calibration check bounds (the generator must land inside these).
 cost_concentration:
   top10_share_min: 0.35
