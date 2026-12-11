@@ -120,14 +120,26 @@ def _slos_and_policies(d, slos, policies):
 
 def _experiment(d, slos):
     st.header("Experiment — Synthetic, illustrative")
+    planted = load_assumptions()["experiment"]["treatment_recovery_lift"]
     readout = experiment_readout(d["outcomes"], d["payments"], d["experiment_assignments"],
                                  d["ai_events"], slos)
+    st.warning(
+        "**Known-answer test:** the effect is planted via config "
+        f"(treatment_recovery_lift = +{planted:.0%}) to validate the readout pipeline — "
+        "not a discovered result."
+    )
+    diff = readout["primary"]["diff"]
+    lo, hi = readout["primary"]["ci"]
     st.metric("Decision", readout["decision"], readout["reason"])
     st.metric("24h recovery: control vs treatment",
               f"{readout['primary']['p1']:.3f} vs {readout['primary']['p2']:.3f}")
+    st.caption(
+        f"Planted +{planted:.0%} vs recovered {diff:+.3%} "
+        f"(CI {lo:+.3f}…{hi:+.3f}) — recovered within CI: {lo <= planted <= hi}"
+    )
     attrib = attribute_nudge(d["nudges"])
     st.dataframe(pd.DataFrame([attrib]), width="stretch")
-    st.caption("Last-touch over-credits vs the holdout baseline — see 07.")
+    st.caption("Last-touch over-credits vs the holdout baseline (also a known-answer test) — see 07.")
 
 
 def _lending(a):

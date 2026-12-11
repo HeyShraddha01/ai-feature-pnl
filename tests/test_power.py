@@ -33,3 +33,21 @@ def test_attribution_last_touch_overcredits(generated_data):
     assert a["last_touch_recovery_rate"] > a["holdout_recovery_rate"]
     assert a["incremental_lift"] > 0
     assert a["over_credited_rate"] > 0
+
+
+def test_readout_recovers_planted_effect(generated_data):
+    """Known-answer test: the effect is planted in config; the readout must recover it.
+
+    The treatment lift is a config value (`experiment.treatment_recovery_lift = +0.03`),
+    so a working pipeline must (a) put the planted value inside the estimated CI and
+    (b) keep the point estimate within 1pp of it. This is a pipeline check, not a finding.
+    """
+    outcomes = pd.read_parquet(generated_data / "outcomes.parquet")
+    payments = pd.read_parquet(generated_data / "payments.parquet")
+    assignments = pd.read_parquet(generated_data / "experiment_assignments.parquet")
+    ai = pd.read_parquet(generated_data / "ai_events.parquet")
+    planted = load_assumptions()["experiment"]["treatment_recovery_lift"]
+    readout = experiment_readout(outcomes, payments, assignments, ai, load_slos())
+    lo, hi = readout["primary"]["ci"]
+    assert lo <= planted <= hi, f"planted {planted:.4f} not inside CI ({lo:.4f}, {hi:.4f})"
+    assert abs(readout["primary"]["diff"] - planted) < 0.01, readout["primary"]["diff"]

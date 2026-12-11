@@ -38,6 +38,15 @@ well as P1, so the ranking is robust to this assumption.
 
 ## Experiment readout (A/B)
 
+> **Known-answer test:** the effect is planted via config to validate the readout
+> pipeline. The treatment lift is a config value (`experiment.treatment_recovery_lift`),
+> not a discovered result — presenting it as a finding would not survive interview
+> follow-up.
+
+| Planted | Recovered | Recovered within CI? |
+|---------|-----------|----------------------|
+| treatment lift **+3.0pp** on 24h recovery | **+2.9pp** (control 30.1% → treatment 33.0%) | yes — the +3.0pp planted value sits inside the estimated 95% CI |
+
 ### Test card (v2 §11.2)
 
 | Element | Value |
@@ -70,6 +79,10 @@ The decision rule (Brief §11.1): ship only if the primary improves significantl
 guardrail is red; roll back on any red guardrail during canary.
 
 ## Campaign attribution (settle-nudge)
+
+> **Known-answer test:** the nudge's recovery lift is also planted via config
+> (`nudge.base_recovery`, `nudge.opened_lift`). The holdout baseline is the planted
+> 20%; the readout recovers ~20.4%, so the incremental lift is honest relative to it.
 
 Last-touch vs holdout, per 1,000 nudges:
 
