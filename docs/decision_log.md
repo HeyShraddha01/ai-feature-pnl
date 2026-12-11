@@ -71,3 +71,14 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
   pandas/numpy/scipy/openpyxl/streamlit/plotly (via `--system-site-packages`) and adds
   only duckdb, so the interpreter is `.venv/bin/python` and `make all` uses it. The
   pinned `duckdb==1.3.0` resolved correctly. **AUTONOMOUS DEFAULT — review.**
+
+## Phase 7
+
+- **2025-12-11 — The A/B treatment effect and nudge recovery are generated from config
+  (`assumptions.yaml`: `experiment.*`, `nudge.*`), not fabricated in the readout.** ·
+  Options: (a) bake the effect into the generator so the readout reads real data;
+  (b) simulate the experiment inside readout.py. · Chose (a): the calibration data then
+  carries a real signal, the calibration test checks the control arm (30%) and treatment
+  arm (33%), and the readout is honest statistics over data rather than a canned result.
+  Duplicate-debit complaints and wrong-answer rate are not metered in the synthetic data
+  and are marked `TODO(source)` rather than invented (R7/R14). **AUTONOMOUS DEFAULT — review.**
