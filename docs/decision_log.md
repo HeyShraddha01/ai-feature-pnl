@@ -43,3 +43,21 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
   breaks non-interactive acceptance; (b) report the command only. · Chose (b): the
   dashboard is interactive and starts via `streamlit run app/dashboard.py`, not as a
   pipeline stage. **AUTONOMOUS DEFAULT — review.**
+
+## Cross-cutting: companion brief version (affects every phase)
+
+- **2025-12-11 — The build prompt cites `the v2 brief`, but only the
+  v1 concept doc exists (`the v1 brief`, 15 sections,
+  "Status: Concept document, no code yet"). No v2 was found anywhere on disk.** ·
+  Options: (a) stop and ask — not a hard blocker, and the run is meant to be autonomous;
+  (b) proceed using v1 + the build prompt's inline specifications + "own design". ·
+  Chose (b): v1 contains the core content (idea, metric tree, worked example, 4 SLOs,
+  4 policy intents, 9-step process, sources §11, ground rules §14), the build prompt
+  states most concrete numbers inline (calibration targets, ₹21.8/₹21,00,000 worked
+  example, 3,760/arm power calc, 8,000/4,500/1,680 lending, six RICE scores, JD map),
+  and v1 §14 explicitly says structures/metrics/thresholds are "your own design".
+  Where the build prompt says "exactly as Brief §N" but no such detail exists, the
+  deliverable is designed from the brief's principles and marked "designed (v2 brief not
+  available)" in the doc itself. No metric result is invented to look better (R14);
+  every number traces to assumptions.yaml and is labelled synthetic (R1/R3/R6).
+  **AUTONOMOUS DEFAULT — review.**
