@@ -9,11 +9,10 @@ JD row.
 | Agile delivery with engineering | `run.py`, `Makefile` | one-command, stage-ordered pipeline | a live-demo rerun and per-phase staging is the delivery discipline |
 | Requirement gathering | `docs/01_problem_personas_journey.md` | problem statement, 3 personas, 7-step journey, drop-off hypotheses | requirements before measurement |
 | Working with engineering | `config/event_taxonomy.yaml`, `docs/02_telemetry_contract.md` | one-page telemetry contract with owners, types, tool mapping | the PM defines *what* is measurable; engineering defines *how* |
-| SQL and independent analysis | `sql/` (Phase 3) | — | pending |
+| SQL and independent analysis | `sql/q01…q11`, `docs/04_sql_findings.md`, `run.py` (sql stage) | eleven business questions answered in real SQL (CTEs, window functions, joins) with one finding + one action each | SQL proficiency with DuckDB, portable to BigQuery/Postgres |
 | Define and track KPIs | `docs/03_metric_dictionary.md`, `config/` | every metric with formula, grain, JD line, and a proof it is computable | metrics designed before data exists |
 | GA4, Firebase, Mixpanel, Amplitude | `docs/02_telemetry_contract.md` (tool mapping) | event → tool name mapping | analytics-tool literacy |
 | Data privacy | `config/event_taxonomy.yaml`, `tests/test_config_validation.py`, `docs/adr/0003-*.md` | no-PII schema enforced by a test | DPDP Act thinking (R4) |
-| SQL and independent analysis | `sql/` (Phase 3) | — | pending |
 | Data analysis; financial services context | `src/generate/generate.py`, `config/assumptions.yaml`, `tests/test_calibration.py` | reproducible synthetic dataset calibrated to the brief's worked example | synthetic data proves itself via documented assumptions (R1/R5) |
 | Finance collaboration | `src/metrics/join.py`, `docs/adr/0004-*.md` | cost joined to outcome per journey; concentration made visible | the P&L answers "which conversations lose money" |
 
