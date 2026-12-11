@@ -103,7 +103,10 @@ def stage_metrics() -> None:
 
 def stage_excel() -> None:
     """Build outputs/unit_economics.xlsx with live formulas (Phase 5)."""
-    _noop("excel")
+    from src.export.excel import build_workbook
+
+    path = build_workbook()
+    print(f"[run] excel: wrote {path}")
 
 
 def stage_simulate() -> None:
