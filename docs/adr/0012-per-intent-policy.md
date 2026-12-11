@@ -2,6 +2,27 @@
 Status: accepted
 Phase: 6   Commit: dd277cc
 
+## Commit and evidence note (follow-up)
+
+ADR 0007 (the global cap) and this ADR 0012 (the per-intent policy) were committed
+together in `dd277cc`, not in separate commits. Section 3.4 asked for the two commits to
+be separate; this note records the gap rather than rewriting history.
+
+The evidence for the global cap's limit is the P0/P1/P2 simulation output
+(`outputs/policy_comparison.csv`, reproduced by `run.py simulate`), on identical
+conversations:
+
+| Policy | AI cost | Cost/resolved | Resolution | Share capped |
+|--------|---------|---------------|------------|--------------|
+| P0 (no guardrails) | ₹12.1 L | ₹21.97 | 55.0% (green) | 0% (green) |
+| P1 (global cap) | ₹7.2 L | ₹14.54 | **49.3% (red)** | **24.2% (red)** |
+| P2 (per-intent) | ₹7.5 L | ₹14.60 | 51.5% (amber) | 17.5% (red, improved) |
+
+P1 cuts cost but flips both the resolution SLO and the share-capped SLO to red — that is
+the global cap's limit. P2 keeps the cost saving while lifting resolution back to amber;
+the remaining red share-capped is the loop-detection/handoff work (v2 §13.3 #2) rather
+than a token cap.
+
 ## Problem
 The global cap (ADR 0007) cuts cost but truncates dispute conversations mid-answer:
 57.5% of disputes get capped and dispute resolution collapses to 37%. A single limit
