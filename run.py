@@ -102,11 +102,18 @@ def stage_metrics() -> None:
 
 
 def stage_excel() -> None:
-    """Build outputs/unit_economics.xlsx with live formulas (Phase 5)."""
+    """Build the Excel workbook, RICE table and Jira backlog (Phases 5, 9)."""
+    import pathlib
+
     from src.export.excel import build_workbook
+    from src.export.roadmap import rice_table, write_jira_csv
 
     path = build_workbook()
     print(f"[run] excel: wrote {path}")
+    out = pathlib.Path("outputs")
+    rice_table().to_csv(out / "roadmap_rice.csv", index=False)
+    jira = write_jira_csv()
+    print(f"[run] excel: wrote {jira} and outputs/roadmap_rice.csv")
 
 
 def stage_simulate() -> None:
