@@ -36,7 +36,7 @@ def generate_all(seed: int | None = None, data_dir: pathlib.Path | None = None) 
     help_journeys = _select_help_journeys(a, rng, payments)
     ai_events = _gen_ai_events(a, rng, help_journeys)
     outcomes = _gen_outcomes(a, rng, help_journeys)
-    payments = _add_retention_transactions(a, rng, users, payments, help_journeys)
+    payments = _add_retention_transactions(a, rng, payments, help_journeys)
     app_events = _gen_app_events(a, rng, users, payments, help_journeys)
     support_costs = _gen_support_costs(a)
     experiment_assignments = _gen_experiment_assignments(a, rng, users)
@@ -223,39 +223,37 @@ def _gen_outcomes(a: dict, rng: np.random.Generator, journeys: pd.DataFrame) -> 
 
 
 def _add_retention_transactions(
-    a: dict, rng: np.random.Generator, users: pd.DataFrame,
-    payments: pd.DataFrame, help_journeys: pd.DataFrame,
+    a: dict, rng: np.random.Generator, payments: pd.DataFrame, help_journeys: pd.DataFrame,
 ) -> pd.DataFrame:
     """Add follow-up (D30) transactions so retention is computable. The help lift is a
-    config value and documented as assumed, not discovered (R6/R14)."""
+    config value and documented as assumed, not discovered (R6/R14). Each retained user
+    gets 1..k follow-up transactions in the month after the anchor month."""
     help_users = set(help_journeys["user_id"])
     failed_users = set(payments[payments.status.isin(["failed", "pending"])]["user_id"])
     nonhelp_users = failed_users - help_users
     r = a["retention"]
     p_help = r["d30_retention_control"] + r["d30_retention_help_lift"]
-    followups = []
+    frames = []
     base_pid = 10_000_000
     for uid_set, p_retain in ((help_users, p_help), (nonhelp_users, r["d30_retention_control"])):
         uids = np.array(sorted(uid_set))
-        retain = rng.random(len(uids)) < p_retain
-        retained = uids[retain]
-        n_fu = int(rng.poisson(1.5, size=len(retained)).sum()) if len(retained) else 0
-        fu_user = rng.choice(retained, size=n_fu) if n_fu else np.array([], dtype=object)
-        fu_ts = ANCHOR_START + pd.to_timedelta(rng.uniform(20, 45, size=n_fu), unit="D")
-        fu_status = rng.choice(["success", "failed", "pending"], size=n_fu, p=[0.85, 0.10, 0.05])
-        fu_band = rng.choice(a["amount_bands"], size=n_fu, p=a["amount_band_share"])
-        followups.append(pd.DataFrame({
-            "payment_id": [f"p{base_pid + i}" for i in range(n_fu)],
+        retained = uids[rng.random(len(uids)) < p_retain]
+        counts = 1 + rng.poisson(0.5, size=len(retained))  # retained users transact at least once
+        fu_user = np.repeat(retained, counts)
+        fu_ts = ANCHOR_START + pd.to_timedelta(rng.uniform(31, 60, size=len(fu_user)), unit="D")
+        fu_status = rng.choice(["success", "failed", "pending"], size=len(fu_user), p=[0.85, 0.10, 0.05])
+        fu_band = rng.choice(a["amount_bands"], size=len(fu_user), p=a["amount_band_share"])
+        frames.append(pd.DataFrame({
+            "payment_id": [f"p{base_pid + i}" for i in range(len(fu_user))],
             "user_id": fu_user,
-            "journey_id": [f"jfu{i}" for i in range(n_fu)],
+            "journey_id": [f"jfu{i}" for i in range(len(fu_user))],
             "ts": fu_ts,
             "status": fu_status,
             "failure_reason_code": np.where(fu_status == "success", "", "OTHER"),
             "amount_band": fu_band,
         }))
-    if followups:
-        payments = pd.concat([payments, *followups], ignore_index=True)
-    return payments
+        base_pid += len(fu_user)
+    return pd.concat([payments, *frames], ignore_index=True)
 
 
 # --- app_events ---------------------------------------------------------------

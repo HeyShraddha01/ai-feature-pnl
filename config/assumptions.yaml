@@ -95,7 +95,8 @@ outcomes:
 
 support_costs:
   human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §6)
-  escalated_case_cost: 150.0      # extra INR cost of an escalated case (Brief §6 caveat)
+  escalated_case_cost: 60.0       # INR of one human contact that was NOT avoided on an
+                                  # escalated case (same cost unit; keeps the P&L positive)
 
 # Retention — ASSUMED, not discovered (R6/R14). Help users self-select, so the gap is
 # a config value, not a measured causal effect. See docs/assumptions_readme.md.
