@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""run.py — one-command pipeline entry point.
+
+Responsibility: expose each build stage as a subcommand and run them in dependency
+order for `all`. Inputs: none (each stage reads its own config). Outputs: staged
+artefacts in data/, outputs/, docs/. ADR 0009.
+
+Usage: python3 run.py {data|sql|metrics|excel|simulate|experiment|sizing|app|test|all}
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+
+# Dependency order for `all`. One entry per stage. `test` runs last so a pipeline can
+# only be declared complete once its checks pass (ADR 0009: verification is a stage).
+STAGES: tuple[str, ...] = (
+    "data",
+    "sql",
+    "metrics",
+    "excel",
+    "simulate",
+    "experiment",
+    "sizing",
+    "app",
+    "test",
+)
+
+
+def _noop(name: str) -> None:
+    """Explicit placeholder: report the stage and succeed so `all` exits cleanly."""
+    print(f"[run] {name}: not implemented yet (no-op in this phase)")
+
+
+def stage_data() -> None:
+    """Generate synthetic Parquet into data/ from config/assumptions.yaml (Phase 2)."""
+    _noop("data")
+
+
+def stage_sql() -> None:
+    """Run sql/q01..q11 through DuckDB and write outputs/sql_results/ (Phase 3)."""
+    _noop("sql")
+
+
+def stage_metrics() -> None:
+    """Compute funnel/cohort/KPI metrics and cross-check against SQL (Phase 4)."""
+    _noop("metrics")
+
+
+def stage_excel() -> None:
+    """Build outputs/unit_economics.xlsx with live formulas (Phase 5)."""
+    _noop("excel")
+
+
+def stage_simulate() -> None:
+    """Replay conversations under P0/P1/P2 policies (Phase 6)."""
+    _noop("simulate")
+
+
+def stage_experiment() -> None:
+    """Power calc, A/B readout and holdout attribution (Phase 7)."""
+    _noop("experiment")
+
+
+def stage_sizing() -> None:
+    """Size lending segments and write the recommendation (Phase 8)."""
+    _noop("sizing")
+
+
+def stage_app() -> None:
+    """Dashboard. Interactive, so `all` only reports the launch command (Phase 10)."""
+    print("[run] app: launch with `streamlit run app/dashboard.py` (not started here)")
+
+
+def stage_test() -> None:
+    """Run the pytest suite; non-zero exit on failure."""
+    print("[run] test: python3 -m pytest")
+    result = subprocess.run([sys.executable, "-m", "pytest"], check=False)
+    if result.returncode != 0:
+        sys.exit(result.returncode)
+
+
+STAGE_FUNCS = {
+    "data": stage_data,
+    "sql": stage_sql,
+    "metrics": stage_metrics,
+    "excel": stage_excel,
+    "simulate": stage_simulate,
+    "experiment": stage_experiment,
+    "sizing": stage_sizing,
+    "app": stage_app,
+    "test": stage_test,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    # Line-buffer stdout so stage logs interleave correctly with subprocess output.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+
+    parser = argparse.ArgumentParser(description="AI Feature P&L pipeline (ADR 0009)")
+    parser.add_argument(
+        "stage",
+        choices=[*STAGE_FUNCS, "all"],
+        help="stage to run, or `all` to run every stage in dependency order",
+    )
+    args = parser.parse_args(argv)
+
+    if args.stage == "all":
+        for name in STAGES:
+            print(f"[run] stage: {name}")
+            STAGE_FUNCS[name]()
+        print("[run] all: done")
+        return 0
+
+    STAGE_FUNCS[args.stage]()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
