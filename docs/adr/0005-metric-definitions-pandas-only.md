@@ -1,6 +1,6 @@
 # ADR 0005: Metric definitions live in pandas only (simple version)
 Status: superseded by ADR 0011
-Phase: 4   Commit: <hash, filled in after commit>
+Phase: 4   Commit: a3fafb8
 
 ## Problem
 Funnel, retention, DAU/MAU and frequency metrics are needed in Python (for the
