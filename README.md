@@ -32,7 +32,7 @@ python3 -m venv --system-site-packages .venv   # first time (duckdb lives here)
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python run.py all                     # generate + SQL + workbook + simulate + experiment + sizing + tests
 .venv/bin/python -m pytest                      # checks and reconciliation
-streamlit run app/dashboard.py                  # the dashboard (funnel-first)
+.venv/bin/python -m streamlit run app/dashboard.py   # the dashboard (funnel-first)
 ```
 
 The dashboard has six tabs — **Funnel, Retention, Feature P&L, SLOs and Policies,

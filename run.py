@@ -224,7 +224,7 @@ def stage_app() -> None:
     d = {n: pd.read_parquet(f"data/{n}.parquet") for n in names}
     charts = build_all_charts(d, load_assumptions(), load_slos())
     print(f"[run] app: wrote {len(charts)} charts to outputs/charts/")
-    print("[run] app: launch the dashboard with `streamlit run app/dashboard.py`")
+    print("[run] app: launch the dashboard with `.venv/bin/python -m streamlit run app/dashboard.py`")
 
 
 def stage_test() -> None:
