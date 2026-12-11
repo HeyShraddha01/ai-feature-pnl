@@ -61,3 +61,13 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
   available)" in the doc itself. No metric result is invented to look better (R14);
   every number traces to assumptions.yaml and is labelled synthetic (R1/R3/R6).
   **AUTONOMOUS DEFAULT — review.**
+
+## Phase 3
+
+- **2025-12-11 — DuckDB is installed in a workspace-local `.venv` (created with
+  `--system-site-packages`).** · Options: (a) `pip install duckdb` into the system
+  site-packages — fails with `EPERM` on `system site-packages` (the a restricted environment confines
+  writes to the workspace); (b) workspace venv. · Chose (b): the venv reuses the system
+  pandas/numpy/scipy/openpyxl/streamlit/plotly (via `--system-site-packages`) and adds
+  only duckdb, so the interpreter is `.venv/bin/python` and `make all` uses it. The
+  pinned `duckdb==1.3.0` resolved correctly. **AUTONOMOUS DEFAULT — review.**
