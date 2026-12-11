@@ -186,7 +186,21 @@ def stage_experiment() -> None:
 
 def stage_sizing() -> None:
     """Size lending segments and write the recommendation (Phase 8)."""
-    _noop("sizing")
+    import pathlib
+
+    from src.config import load_assumptions
+    from src.sizing.segments import recommendation, segment_sizing, sizing_sensitivity
+
+    a = load_assumptions()
+    sizing = segment_sizing(a["lending_segments"])
+    sens = sizing_sensitivity(a["lending_segments"])
+    out = pathlib.Path("outputs")
+    sizing.to_csv(out / "lending_sizing.csv", index=False)
+    sens.to_csv(out / "lending_sensitivity.csv", index=False)
+    rec = recommendation(sizing)
+    (out / "lending_recommendation.txt").write_text(rec + "\n")
+    print(f"[run] sizing: wrote lending_sizing.csv, lending_sensitivity.csv, lending_recommendation.txt")
+    print(rec)
 
 
 def stage_app() -> None:
