@@ -1,0 +1,35 @@
+# config/slos.yaml
+# Economic SLOs and red/amber/green status rules (Brief §9; 5th SLO designed — v2 §9
+# unavailable, see docs/decision_log.md). `direction` is lower_is_better or
+# higher_is_better; amber is a band beyond the target before red.
+
+slos:
+  - id: cost_per_resolved
+    name: Cost per resolved issue
+    direction: lower_is_better
+    target: 25.0          # green <= 25
+    amber_buffer_pct: 0.15  # amber up to 28.75, red beyond
+
+  - id: resolution_rate_7d
+    name: Resolution rate (7-day)
+    direction: higher_is_better
+    target: 0.55          # green >= 55%
+    amber_buffer: 0.05    # amber down to 50%, red below
+
+  - id: repeat_contact_rate
+    name: Repeat-contact rate
+    direction: lower_is_better
+    target: 0.12          # green <= 12%
+    amber_buffer: 0.03    # amber up to 15%, red beyond
+
+  - id: share_capped
+    name: Share of conversations capped (loop/token)
+    direction: lower_is_better
+    target: 0.03          # green <= 3%
+    amber_buffer: 0.02    # amber up to 5%, red beyond
+
+  - id: p95_latency_ms
+    name: p95 latency (ms)
+    direction: lower_is_better
+    target: 3000.0        # green <= 3000 ms
+    amber_buffer_pct: 0.5 # amber up to 4500 ms, red beyond

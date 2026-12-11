@@ -1,0 +1,42 @@
+# config/policies.yaml
+# Guardrail policy table (PM-owned) — Brief §10 four intent rows, plus the simulation
+# parameters the replay uses to model each lever (ADR 0006/0007/0008). Nothing hard-coded.
+
+intents:
+  status_lookup:
+    model_tier: small
+    guardrail: "cache reuse, short context"
+    handoff: "human after 3 unresolved turns"
+  failure_explanation:
+    model_tier: mid
+    guardrail: "token cap per conversation"
+    handoff: "human if user disputes the answer"
+  dispute_money_lost:
+    model_tier: top
+    guardrail: "strict cap, answer audit sampling"
+    handoff: "always offer human option"
+  unclear_repeat:
+    model_tier: mid
+    guardrail: "loop detection on repeated turns"
+    handoff: "human on first detected loop"
+
+simulation:
+  # P1 — one global token cap + loop detection for every intent.
+  global_token_cap: 3000
+  loop_detection_turns: 6
+  # P2 — per-intent token caps (the PM-owned table) + tiered routing.
+  per_intent_token_cap:
+    status_lookup: 2000
+    failure_explanation: 4000
+    dispute_money_lost: 8000   # disputes need the full answer; higher than the global cap
+    unclear_repeat: 2000
+  # tiered routing: simple intents are served by `small`, so any top-tier simple turn is
+  # re-routed and its cost scales by small_price / top_price (0.5 / 12.0).
+  top_to_small_cost_ratio: 0.0417
+  # effect of truncation on outcome: share of truncated (and would-have-resolved)
+  # conversations that escalate instead of resolving (per intent).
+  truncation_escalation_prob:
+    status_lookup: 0.10
+    failure_explanation: 0.30
+    dispute_money_lost: 0.60   # cut off mid-answer -> user escalates
+    unclear_repeat: 0.40

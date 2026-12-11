@@ -89,9 +89,28 @@ def load_taxonomy() -> dict:
 
 def load_policies() -> dict:
     """Load and validate config/policies.yaml (Phase 6)."""
-    return _read("policies.yaml")
+    fname = "policies.yaml"
+    p = _read(fname)
+    _require(p, "intents", (dict,), fname)
+    _require(p, "simulation", (dict,), fname)
+    sim = p["simulation"]
+    _require(sim, "global_token_cap", (int, float), fname)
+    _require(sim, "per_intent_token_cap", (dict,), fname)
+    for intent in p["intents"]:
+        if intent not in sim["per_intent_token_cap"]:
+            raise ConfigError(f"{fname}: per_intent_token_cap missing intent '{intent}'")
+    return p
 
 
 def load_slos() -> dict:
     """Load and validate config/slos.yaml (Phase 6)."""
-    return _read("slos.yaml")
+    fname = "slos.yaml"
+    s = _read(fname)
+    _require(s, "slos", (list,), fname)
+    for slo in s["slos"]:
+        for key in ("id", "name", "direction", "target"):
+            if key not in slo:
+                raise ConfigError(f"{fname}: SLO missing '{key}'")
+        if slo["direction"] not in ("lower_is_better", "higher_is_better"):
+            raise ConfigError(f"{fname}: SLO '{slo['id']}' has bad direction '{slo['direction']}'")
+    return s
