@@ -15,6 +15,11 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config" / "publish_safety.yaml"
 
+# The scanner's own definition files are exempt from the content scan: they list the
+# patterns (and the words "secret"/".env") by definition, so they would otherwise flag
+# themselves. Their job is to catch the patterns everywhere else.
+SCANNER_FILES = {"config/publish_safety.yaml", "tests/test_publish_safety.py"}
+
 
 def _tracked_files() -> list[str]:
     out = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=ROOT)
@@ -41,7 +46,7 @@ def test_no_forbidden_content_in_tracked_text_files():
     binary = tuple(cfg["binary_extensions"])
     findings = []
     for path in _tracked_files():
-        if path.endswith(binary):
+        if path in SCANNER_FILES or path.endswith(binary):
             continue
         try:
             text = (ROOT / path).read_text(encoding="utf-8")

@@ -15,9 +15,6 @@ venv/
 # OS
 .DS_Store
 
-# Maintainer-owned folder (excluded here AND in .git/info/exclude)
-
-
 # matplotlib cache (sandbox-safe location)
 .mplconfig/
 

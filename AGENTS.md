@@ -50,8 +50,8 @@ rules live in the repo.
   (`join_cost_to_outcome`, `status_for_slo`, `apply_intent_policy`,
   `replay_under_policy`, `sample_size_two_proportions`). Every module starts with a ≤3
   line docstring: responsibility, inputs, outputs, ADR number. Validate every config file
-  on load (required keys, types, ranges) and fail naming the bad key. Never create or
-  edit `` (it belongs to the maintainer).
+  on load (required keys, types, ranges) and fail naming the bad key. Never commit
+  generated or cache directories.
 
 ## Tech stack and why
 
