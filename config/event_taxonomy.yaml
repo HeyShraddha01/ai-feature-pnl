@@ -48,7 +48,7 @@ events:
       ts:                 {type: timestamp, required: true, owner: Engineering, reason: "ordering and time windows"}
       status:             {type: enum, required: true, allowed: [success, failed, pending], owner: Analytics, reason: "top-of-funnel outcome"}
       failure_reason_code: {type: enum, required: false, allowed: [BANK_TIMEOUT, INSUFFICIENT_FUNDS, TECHNICAL_DECLINE, BENEFICIARY_NOT_FOUND, DAILY_LIMIT, OTHER], owner: PM, reason: "drives the assistant's explanation and intent detection (designed)"}
-      amount_band:        {type: enum, required: true, allowed: [lt_100, 100_500, 500_2000, 2000_10000, gt_10000], owner: PM, reason: "value of the failed payment, stored only as a band (R4)"}
+      amount_band:        {type: enum, required: true, allowed: ["lt_100", "100_500", "500_2000", "2000_10000", "gt_10000"], owner: PM, reason: "value of the failed payment, stored only as a band (R4)"}
       platform:           {type: enum, required: true, allowed: [android, ios], owner: Analytics, reason: "drop-off cuts"}
       app_version:        {type: string, required: true, owner: Engineering, reason: "release-gate and experiment cohorting"}
 
