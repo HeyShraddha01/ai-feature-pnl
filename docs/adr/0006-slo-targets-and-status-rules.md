@@ -1,6 +1,6 @@
 # ADR 0006: How a metric turns into a decision (SLO targets and status rules)
 Status: accepted
-Phase: 6   Commit: <hash, filled in after commit>
+Phase: 6   Commit: 8da7fde
 
 ## Problem
 A metric value (cost per resolved ₹21.9, resolution 55%) is inert until someone says

@@ -1,6 +1,6 @@
 # ADR 0012: Per-intent policy table and tiered routing (supersedes ADR 0007)
 Status: accepted
-Phase: 6   Commit: <hash, filled in after commit>
+Phase: 6   Commit: dd277cc
 
 ## Problem
 The global cap (ADR 0007) cuts cost but truncates dispute conversations mid-answer:

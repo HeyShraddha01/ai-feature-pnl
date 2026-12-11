@@ -1,6 +1,6 @@
 # ADR 0008: How a change is proven better before full rollout
 Status: accepted
-Phase: 6   Commit: <hash, filled in after commit>
+Phase: 6   Commit: dd277cc
 
 ## Problem
 A prompt, model or policy change that looks good on paper can win on cost and lose on
