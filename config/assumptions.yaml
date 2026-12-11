@@ -13,8 +13,8 @@ volume:
   help_entry_rate: 0.25             # share of failed/pending screens that open help -> ~100k conversations
 
 user_segments:
-  first_time: 0.40        # new to UPI, low-end phone persona
-  regular: 0.45           # daily user
+  new: 0.40              # new to UPI, low-end phone persona
+  returning: 0.45        # daily user
   power: 0.15             # heavy / merchant persona
 
 platform:
@@ -94,12 +94,12 @@ outcomes:
   recovery_24h_control: 0.30      # 24h recovery in control (~30% of help conversations)
 
 support_costs:
-  human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §6)
+  human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §7.2)
   escalated_case_cost: 60.0       # INR of one human contact that was NOT avoided on an
                                   # escalated case (same cost unit; keeps the P&L positive)
 
 economics:
-  fixed_tooling_cost: 100000.0    # fixed monthly cost of AI tooling/monitoring (Brief §6 cost side)
+  fixed_tooling_cost: 100000.0    # fixed monthly cost of AI tooling/monitoring (Brief §7.2 cost side)
 
 # Retention — ASSUMED, not discovered (R6/R14). Help users self-select, so the gap is
 # a config value, not a measured causal effect. See docs/assumptions_readme.md.
@@ -127,28 +127,31 @@ cost_concentration:
   top10_share_max: 0.45
 wrong_tier_simple_intent_rate: 0.08   # ~8% target
 
-# Lending (Brief §12): three segments. Exact counts fall out of these rates:
-#   approved = eligible * start_rate * approval_rate
-#   cost per approved = started * ai_check_cost_inr / approved
+# Lending (v2 Brief §12): three segments. Formula:
+#   applications = merchants * eligible_share
+#   approved     = applications * completion_rate * approval_rate
+#   disbursal    = approved * ticket_inr
+#   ai_check_cost = applications * lending_ai_check_cost_inr (flat, below)
+lending_ai_check_cost_inr: 20.0   # flat AI document-check cost per application (v2 §12)
 lending_segments:
-  segment_a:
-    name: Active high-volume merchants
-    eligible: 40000
-    start_rate: 0.50
-    approval_rate: 0.40     # -> 8,000 approved; ticket 150,000 -> 120 cr
+  kirana:
+    name: General and kirana stores
+    merchants: 200000
+    eligible_share: 0.20
+    completion_rate: 0.40
+    approval_rate: 0.50     # -> 8,000 loans; ticket 150,000 -> 120 cr; 100 per loan
     ticket_inr: 150000
-    ai_check_cost_inr: 40.0  # -> cost per approved loan = 100
-  segment_b:
-    name: Established mid-volume merchants
-    eligible: 30000
-    start_rate: 0.50
-    approval_rate: 0.30     # -> 4,500 approved; ticket 200,000 -> 90 cr
+  pharmacies:
+    name: Pharmacies
+    merchants: 50000
+    eligible_share: 0.30
+    completion_rate: 0.50
+    approval_rate: 0.60     # -> 4,500 loans; ticket 200,000 -> 90 cr; 67 per loan
     ticket_inr: 200000
-    ai_check_cost_inr: 20.1  # -> cost per approved loan = 67
-  segment_c:
-    name: New and small merchants
-    eligible: 16800
-    start_rate: 0.50
-    approval_rate: 0.20     # -> 1,680 approved; ticket 250,000 -> 42 cr
+  restaurants:
+    name: Restaurants
+    merchants: 80000
+    eligible_share: 0.15
+    completion_rate: 0.35
+    approval_rate: 0.40     # -> 1,680 loans; ticket 250,000 -> 42 cr; 143 per loan
     ticket_inr: 250000
-    ai_check_cost_inr: 28.6  # -> cost per approved loan = 143

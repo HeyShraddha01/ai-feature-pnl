@@ -1,7 +1,7 @@
 # 05 — Unit economics
 
 > **Synthetic, illustrative.** Numbers below are computed from the synthetic dataset
-> and the Brief §6 worked example. The Excel model lives in `outputs/unit_economics.xlsx`
+> and the Brief §7.2 worked example. The Excel model lives in `outputs/unit_economics.xlsx`
 > with live formulas (edit an Inputs cell and the P&L recalculates).
 
 ## The P&L model
@@ -18,7 +18,7 @@
 | **Net margin (worked example, no escalation)** | value − AI cost | **₹21,00,000** |
 | Break-even volume | fixed cost ÷ contribution/conversation | ≈ 16,700 |
 
-The gap between the two margin rows is the point: the Brief §6 headline of ₹21,00,000
+The gap between the two margin rows is the point: the Brief §7.2 headline of ₹21,00,000
 **ignores escalation**; counting it (25% escalate × ₹60) cuts the margin to ≈ ₹5.9L. The
 P&L sheet shows both, so a finance partner can see the honest number.
 

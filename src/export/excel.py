@@ -86,7 +86,7 @@ def _pnl_sheet(wb: Workbook) -> None:
 
 def _worked_example_sheet(wb: Workbook) -> None:
     ws = wb.create_sheet("Worked example")
-    ws["A1"] = "Worked example (Brief §6) — Synthetic, illustrative"
+    ws["A1"] = "Worked example (Brief §7.2) — Synthetic, illustrative"
     ws["A1"].font = Font(bold=True)
     we = worked_example()
     rows = [
@@ -128,7 +128,7 @@ def _notes_sheet(wb: Workbook) -> None:
     ws = wb.create_sheet("Notes")
     notes = [
         "All numbers are Synthetic, illustrative (R3). Nothing here is real or company data.",
-        "The worked example is the Brief §6 simple view: escalation is NOT counted, giving ₹21,00,000 net margin.",
+        "The worked example is the Brief §7.2 simple view: escalation is NOT counted, giving ₹21,00,000 net margin.",
         "The P&L sheet counts escalation, which reduces net margin; see the Sensitivity sheet for the levers.",
         "Retention value is assumed (R6/R14): the D30 lift is a config value, not a measured causal effect.",
         "Amounts are banded; no PII is stored (R4, ADR 0003).",

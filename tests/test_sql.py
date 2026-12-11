@@ -28,7 +28,7 @@ def test_no_select_star_in_final_output():
 
 
 def test_q02_cost_per_resolved(generated_data):
-    df = _run(duckdb_connection(data_dir=str(generated_data)), "q02_cost_per_resolved.sql")
+    df = _run(duckdb_connection(data_dir=str(generated_data)), "q02_cost_per_outcome.sql")
     assert abs(df.cost_per_resolved_inr[0] - 21.8) / 21.8 <= 0.05, df
 
 

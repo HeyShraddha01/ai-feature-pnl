@@ -1,9 +1,8 @@
 # 01 — Problem, personas and journey
 
 > **Synthetic, illustrative.** Every number here is invented and illustrative; nothing
-> describes any real company or system. Source: Brief §1–§3 and §14 (ground rules). The
-> 7-step journey and personas are **designed** from the brief's principles (the v2
-> brief's §4 was not available — see `docs/decision_log.md`).
+> describes any real company or system. Source: Brief §1–§3 and §14 (ground rules).
+> Personas and journey follow v2 Brief §3–§4.
 
 ## 1. Problem statement
 
@@ -36,36 +35,32 @@ from a power user, and the funnel/retention metrics must be able to show that.
 
 ## 3. The 7-step journey (payment failure → recovery)
 
-> Designed (v2 brief §4 not available). Steps 1–7 are the funnel the dashboard opens on.
+> Follows v2 Brief §4. Steps 1–7 are the funnel the dashboard opens on.
 
-| Step | Event / state | Leaves the funnel when… |
-|------|---------------|--------------------------|
-| 1. **Intent to pay** | `payment_attempt` starts | — (entry) |
-| 2. **Failure / pending** | `payment_attempt.status ∈ {failed, pending}` | payment succeeds (not our population) |
-| 3. **Failure screen shown** | failure/pending screen rendered | user retries immediately and succeeds |
-| 4. **Help entry** | `help_entry` | user retries, exits the app, or ignores the assistant |
-| 5. **Conversation** | one or more `ai_turn` rows | user gives up mid-conversation (abandon) |
-| 6. **Outcome** | `outcome ∈ {resolved, escalated, abandoned}` | conversation ends |
-| 7. **Recovery / repeat** | `recovered_24h`, `still_resolved_7d`, `repeat_contact_7d` | user pays again, contacts again, or the issue stays unresolved |
+| Step | Event (v2 §5.1) | Funnel metric | Leaves the funnel when… |
+|------|-----------------|----------------|--------------------------|
+| 1. **Failure / pending** | `payment_failed`, `payment_pending` | failure screens | payment succeeds (not our population) |
+| 2. **Help entry** | `help_entry_tapped` | help entry rate | user retries, exits, or ignores the assistant |
+| 3. **Conversation started** | `ai_conversation_started` | start rate | user opens help but never sends a turn |
+| 4. **Answer shown** | `ai_answer_shown` | answer rate | conversation stalls before an answer |
+| 5. **Action taken** | `retry_tapped` / `refund_timeline_viewed` / `escalated_to_agent` | action mix | user takes no action and leaves |
+| 6. **Payment succeeds (24 h)** | `payment_success` | 24 h recovery | payment stays failed past 24 h |
+| 7. **Still transacting (D7/D30)** | `txn_completed` | retention | user churns after the failure |
 
 ## 4. Drop-off hypotheses (where we expect to lose users)
 
 These are the hypotheses the funnel metrics (Phase 3/4) test, one per journey step:
 
-1. **Step 2→3 — failure comprehension.** Users on `TECHNICAL_DECLINE` or
-   `BANK_TIMEOUT` drop off more than clear reasons like `INSUFFICIENT_FUNDS`, because
-   the message doesn't tell them what to do next.
-2. **Step 3→4 — help discoverability.** First-time users on low-end phones have the
+1. **Step 1→2 — help discoverability.** First-time users on low-end phones have the
    lowest help-entry rate (help is buried or feels risky), even though they need it most.
-3. **Step 4→5 — help abandon before first turn.** Latency on low-end devices or a slow
-   model kills the conversation before any answer arrives.
-4. **Step 5→6 — mid-conversation abandon.** Looping or unclear intents
-   (`unclear_repeat`) cause users to give up; these same loops drive disproportionate
-   cost (Brief §2.1 "averages hide the story").
-5. **Step 6→7 — resolution that doesn't stick.** A user marked "resolved" who contacts
-   again within 7 days (`repeat_contact_7d`) means the answer was wrong or incomplete —
-   the north-star metric (`still_resolved_7d`) exists to catch exactly this.
-
-Each hypothesis maps to a metric in `03_metric_dictionary.md` and a query in `sql/`
-(q01 in particular), so a hiring panel can see a hypothesis → measurement → decision
-chain rather than a dashboard that "looks busy".
+2. **Step 2→3 — help abandon before first turn.** Latency on low-end devices or a slow
+   model kills the conversation before any turn is sent.
+3. **Step 3→4 — no answer shown.** The assistant answers too slowly or not at all for
+   `dispute_money_lost`, so the user never sees an answer.
+4. **Step 4→5 — no action.** Looping or unclear intents (`unclear_repeat`) cause users
+   to give up instead of retrying or viewing the refund timeline; these same loops drive
+   disproportionate cost (Brief §2.1 "averages hide the story").
+5. **Step 6→7 — resolution that doesn't stick.** A payment marked recovered but with a
+   later repeat contact or churn means the answer was wrong or incomplete — the
+   north-star metrics (`still_resolved_7d`, D7/D30 retention) exist to catch exactly
+   this.

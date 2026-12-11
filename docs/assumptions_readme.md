@@ -3,7 +3,7 @@
 Every synthetic number in `config/assumptions.yaml`, why its value is plausible, and
 where a public benchmark should be cited before using it for real. All figures are
 **synthetic and illustrative** (R1/R3); `TODO(source)` marks places where the brief's
-sources (Brief §11) should be read before citing. Nothing here is real or company data.
+sources (Brief §17) should be read before citing. Nothing here is real or company data.
 
 ## Volume
 
@@ -17,7 +17,7 @@ sources (Brief §11) should be read before citing. Nothing here is real or compa
 
 | Assumption | Value | Why plausible | Source to verify |
 |-----------|-------|---------------|------------------|
-| Avg AI cost / conversation | ≈ ₹12 | Multiple turns × tiered token pricing, calibrated to the brief's ₹12,00,000 / 100,000 | Brief §6 worked example |
+| Avg AI cost / conversation | ≈ ₹12 | Multiple turns × tiered token pricing, calibrated to the brief's ₹12,00,000 / 100,000 | Brief §7.2 worked example |
 | Token price / 1k (small / mid / top) | ₹0.5 / ₹3.9 / ₹12 | Small ≈ cheap local model; mid ≈ hosted mid-tier; top ≈ frontier-model pricing in INR | `TODO(source)`: provider pricing pages (Anthropic/OpenAI/AWS Bedrock) |
 | Cached-token discount | 10% of input price | Prompt caching is materially cheaper than fresh input | `TODO(source)`: provider caching docs |
 | Retry rate / overhead | 5% / +0.5× | A minority of calls retry on timeout, re-billing | designed |
@@ -27,7 +27,7 @@ sources (Brief §11) should be read before citing. Nothing here is real or compa
 | Assumption | Value | Why plausible | Source to verify |
 |-----------|-------|---------------|------------------|
 | Resolved (conversation end) | 60% | A working assistant resolves most status/failure queries | designed |
-| Still resolved after 7 days | 55% | 5% of resolutions come back within 7 days (repeat contact) | Brief §6 (55,000 / 100,000) |
+| Still resolved after 7 days | 55% | 5% of resolutions come back within 7 days (repeat contact) | Brief §7.2 (55,000 / 100,000) |
 | Escalated / abandoned | 25% / 15% | Disputes and money-loss cases go to a human; some users give up | designed |
 | 24h recovery (control) | 30% | About a third of failed payments recover within a day even without help | Brief §11.2 baseline (A/B) |
 

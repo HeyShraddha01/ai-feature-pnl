@@ -6,10 +6,10 @@ Phase: 6   Commit: 8da7fde
 A metric value (cost per resolved ₹21.9, resolution 55%) is inert until someone says
 "this is good, this is warning, this is bad". If the thresholds live only in a dashboard
 or in a person's head, the same number can be judged differently on different days, and
-the "economic SLO" idea (Brief §7) becomes decoration instead of a decision layer.
+the "economic SLO" idea (Brief §9) becomes decoration instead of a decision layer.
 
 ## Information and resources available
-The brief gives four illustrative SLOs with a "status rule (own design)" note (Brief §7),
+The brief gives four illustrative SLOs with a "status rule (own design)" note (Brief §9),
 and the fifth (p95 latency) comes from the release-gate guardrails in Phase 7. The
 metrics are all computable (ADR 0011). No status logic exists yet.
 

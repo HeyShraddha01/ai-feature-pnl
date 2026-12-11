@@ -107,9 +107,9 @@ def slide_slos(d, slos):
     m = {
         "cost_per_resolved": float(base.new_cost.sum()) / int(base.still_resolved_7d.sum()),
         "resolution_rate_7d": float(base.still_resolved_7d.mean()),
+        "recovery_24h": float(base.recovered_24h.mean()),
         "repeat_contact_rate": float(base.repeat_contact_7d.sum()) / max(int((base.outcome == "resolved").sum()), 1),
         "share_capped": float(base.capped.mean()),
-        "p95_latency_ms": float(d["ai_events"].latency_ms.quantile(0.95)),
     }
     st = slo_statuses(m, slos)
     colors = {"green": "#2E8B57", "amber": "#DAA520", "red": "#B22222"}
@@ -143,7 +143,7 @@ def slide_experiment(d, slos):
 
 
 def slide_lending(a):
-    sizing = segment_sizing(a["lending_segments"])
+    sizing = segment_sizing(a["lending_segments"], a["lending_ai_check_cost_inr"])
     fig, ax = plt.subplots(figsize=(9, 4.5))
     ax.bar(sizing.name, sizing.disbursal_cr, color="#1F3A5F")
     ax.set_title("Lending segment disbursal (cr)")
@@ -155,7 +155,7 @@ def slide_lending(a):
 def slide_roadmap():
     rt = rice_table().sort_values("score", ascending=False)
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.barh(rt.epic, rt.score, color="#1F3A5F")
+    ax.barh(rt.item, rt.score, color="#1F3A5F")
     ax.set_title("RICE scores by epic")
     _save(fig, "10_roadmap.png")
 

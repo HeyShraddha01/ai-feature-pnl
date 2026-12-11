@@ -38,6 +38,18 @@ well as P1, so the ranking is robust to this assumption.
 
 ## Experiment readout (A/B)
 
+### Test card (v2 §11.2)
+
+| Element | Value |
+|---------|-------|
+| Hypothesis | AI explanation + one-tap safe retry raises 24 h recovery |
+| Unit / design | user, 50/50 sticky |
+| Primary | 24 h payment recovery rate |
+| Secondary | help entry rate, D30 retention, transaction frequency |
+| Guardrails | cost-per-resolved SLO, duplicate-debit complaints, wrong-answer rate, p95 latency |
+| Sample | 3,760/arm (below) |
+| Decision rule | ship only if primary improves **and** no guardrail is red |
+
 ### Power
 
 `sample_size_two_proportions(0.30, 0.33, alpha=0.05, power=0.8)` returns **3,763 users
@@ -54,7 +66,7 @@ per arm** (Brief §11.2: about 3,760) to detect a 3-point lift in 24h recovery.
 | Duplicate-debit complaints / wrong-answer rate | not metered in synthetic data — `TODO(source)` |
 | **Decision** | **ship** — primary improves significantly and no guardrail is red |
 
-The decision rule (Brief §9): ship only if the primary improves significantly **and** no
+The decision rule (Brief §11.1): ship only if the primary improves significantly **and** no
 guardrail is red; roll back on any red guardrail during canary.
 
 ## Campaign attribution (settle-nudge)

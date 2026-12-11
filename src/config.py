@@ -73,11 +73,13 @@ def load_assumptions() -> dict:
     _require_probability(a["experiment"], "control_recovery", fname)
     _require_probability(a["experiment"], "treatment_recovery_lift", fname)
     _require(a, "lending_segments", (dict,), fname)
+    _require(a, "lending_ai_check_cost_inr", (int, float), fname)
     for seg in a["lending_segments"].values():
-        for k in ("eligible", "start_rate", "approval_rate", "ticket_inr", "ai_check_cost_inr"):
+        for k in ("merchants", "eligible_share", "completion_rate", "approval_rate", "ticket_inr"):
             if k not in seg:
                 raise ConfigError(f"{fname}: lending segment missing '{k}'")
-        _require_probability(seg, "start_rate", fname)
+        _require_probability(seg, "eligible_share", fname)
+        _require_probability(seg, "completion_rate", fname)
         _require_probability(seg, "approval_rate", fname)
     return a
 

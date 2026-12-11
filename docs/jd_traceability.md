@@ -1,6 +1,6 @@
 # JD Traceability
 
-Every line of the target JD (Brief §16) mapped to the artefact that proves it, with a
+Every line of the target JD (v2 Brief §16) mapped to the artefact that proves it, with a
 rationale (R10). Phase 10 final version.
 
 | JD line (paraphrased) | Artefact (file path) | What it proves | Rationale |

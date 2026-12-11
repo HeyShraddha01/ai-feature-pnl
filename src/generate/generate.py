@@ -86,7 +86,7 @@ def _gen_users(a: dict, rng: np.random.Generator) -> pd.DataFrame:
 def _gen_payments(a: dict, rng: np.random.Generator, users: pd.DataFrame) -> pd.DataFrame:
     n = int(a["volume"]["monthly_payment_attempts"])
     # Attempts are distributed across segments with a weight (power users transact more).
-    seg_weights = {"first_time": 1.0, "regular": 2.0, "power": 5.0}
+    seg_weights = {"new": 1.0, "returning": 2.0, "power": 5.0}
     segs = list(a["user_segments"])
     w = np.array([a["user_segments"][s] * seg_weights[s] for s in segs])
     attempt_seg = rng.choice(segs, size=n, p=w / w.sum())
@@ -356,21 +356,24 @@ def _gen_nudges(a: dict, rng: np.random.Generator, payments: pd.DataFrame) -> pd
 
 def _gen_lending(a: dict, rng: np.random.Generator) -> tuple[pd.DataFrame, pd.DataFrame]:
     segs = a["lending_segments"]
+    flat_cost = a["lending_ai_check_cost_inr"]
     merchant_rows = []
     app_rows = []
     mid = 0
     for key, s in segs.items():
-        for i in range(int(s["eligible"])):
-            merchant_rows.append((f"m{mid}", key, True))
-            mid += 1
-        started = int(s["eligible"] * s["start_rate"])
-        # Deterministic funnel so the Phase 8 exact targets reproduce: first `started`
-        # merchants apply; a deterministic approval_rate slice of them approve.
-        for i in range(started):
-            merchant_id = f"m{mid - int(s['eligible']) + i}"
-            approved = i < int(started * s["approval_rate"])
-            app_rows.append((merchant_id, True, True, approved,
-                             s["ticket_inr"] if approved else 0.0, s["ai_check_cost_inr"]))
+        n_merchants = int(s["merchants"])
+        n_eligible = int(n_merchants * s["eligible_share"])
+        for i in range(n_merchants):
+            merchant_rows.append((f"m{mid + i}", key, i < n_eligible))
+        # applications = eligible merchants; deterministic completion/approval funnel.
+        n_completed = int(n_eligible * s["completion_rate"])
+        n_approved = int(n_completed * s["approval_rate"])
+        for i in range(n_eligible):
+            completed = i < n_completed
+            approved = completed and (i < n_approved)
+            app_rows.append((f"m{mid + i}", True, completed, approved,
+                             s["ticket_inr"] if approved else 0.0, flat_cost))
+        mid += n_merchants
     merchants = pd.DataFrame(merchant_rows, columns=["merchant_id", "segment", "eligible_flag"])
     lending = pd.DataFrame(app_rows, columns=[
         "merchant_id", "started", "completed", "approved", "ticket_inr", "ai_check_cost_inr",

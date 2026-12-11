@@ -13,14 +13,16 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "outputs"
 
 EPICS = ["Telemetry", "Analytics", "Guardrails", "Experimentation", "Dashboard", "Lending"]
 
-# (epic, summary, reach, impact, confidence, effort_person_months)
+# The six scored items from v2 Brief §13.3. The telemetry contract is deliberately NOT
+# scored — it is a prerequisite, not a user-facing initiative (v2 §13.3 note).
+# (item, reach, impact, confidence, effort_person_months)
 RICE_ITEMS = [
-    ("Telemetry", "Instrument the telemetry contract and the journey_id join", 400_000, 3, 0.8, 6),
-    ("Analytics", "Build the funnel, cohort and P&L scorecard", 400_000, 2, 0.8, 8),
-    ("Guardrails", "Ship tiered routing and the guardrail policy table", 50_000, 3, 0.5, 1),
-    ("Experimentation", "Stand up the A/B framework and holdout attribution", 70_000, 3, 0.5, 2),
-    ("Dashboard", "Build the funnel-first dashboard and SLO tiles", 24_000, 2, 0.5, 1),
-    ("Lending", "Expand lending to the mid-volume merchant segment", 20_000, 1, 0.5, 1),
+    ("AI explanation plus one-tap safe retry", 300_000, 2, 0.8, 3),
+    ("Loop detection plus human handoff", 100_000, 1, 0.8, 1),
+    ("Push nudge when a pending payment settles", 150_000, 1, 0.5, 1),
+    ("Tiered model routing by intent", 300_000, 0.5, 0.7, 2),
+    ("Hindi and regional-language answers", 120_000, 1, 0.6, 3),
+    ("AI document check in lending onboarding", 40_000, 2, 0.5, 4),
 ]
 
 
@@ -30,64 +32,57 @@ def rice_score(reach: float, impact: float, confidence: float, effort: float) ->
 
 def rice_table() -> pd.DataFrame:
     rows = []
-    for epic, summary, r, i, c, e in RICE_ITEMS:
+    for item, r, i, c, e in RICE_ITEMS:
         rows.append({
-            "epic": epic, "summary": summary, "reach": r, "impact": i,
+            "item": item, "reach": r, "impact": i,
             "confidence": c, "effort_pm": e, "score": rice_score(r, i, c, e),
         })
     return pd.DataFrame(rows)
 
 
 # The backlog: one story dict per row. Epic Link uses the epic name (no Jira instance here).
+# Aligned to the v2 §13.4 roadmap (Now / Next / Later).
 STORIES = [
     {"summary": "Log journey_id on every AI turn and outcome", "epic": "Telemetry",
      "desc": "Emit the telemetry contract fields; journey_id is the cost-to-outcome join key.",
      "accept": "journey_id present on >=99% of AI events; data-quality query passes.",
      "priority": "High", "points": 5, "sprint": "Sprint 1", "labels": "telemetry,privacy"},
-    {"summary": "Define the event taxonomy and tool mapping", "epic": "Telemetry",
-     "desc": "One-page event schema with owners, types and GA4/Firebase/Mixpanel/Amplitude names.",
-     "accept": "No PII fields; every metric computable from the taxonomy.",
-     "priority": "High", "points": 3, "sprint": "Sprint 1", "labels": "telemetry"},
-    {"summary": "Generate synthetic data from assumptions.yaml", "epic": "Analytics",
-     "desc": "Reproducible synthetic generator hitting the calibration targets.",
-     "accept": "Calibration within +/-2%; amounts banded; fixed seed.",
-     "priority": "High", "points": 8, "sprint": "Sprint 1", "labels": "analytics,synthetic"},
-    {"summary": "Write the sql/q01-q11 analysis pack", "epic": "Analytics",
-     "desc": "Eleven business questions in DuckDB, one finding + one action each.",
-     "accept": "q02 reproduces ~21.8 cost per resolved; q11 reports data quality.",
+    {"summary": "AI explanation plus one-tap safe retry", "epic": "Guardrails",
+     "desc": "Explain the failure in plain language and offer a retry only when the debit status is known.",
+     "accept": "Failure explanation resolves within 3 turns; retry is hidden while debit status is unknown.",
+     "priority": "High", "points": 5, "sprint": "Sprint 1", "labels": "guardrails,ux"},
+    {"summary": "Loop detection plus human handoff", "epic": "Guardrails",
+     "desc": "Detect repeated same-intent turns and hand the conversation to a human.",
+     "accept": "Three same-intent turns trigger handoff; loop share <= 3% SLO.",
+     "priority": "High", "points": 3, "sprint": "Sprint 2", "labels": "guardrails"},
+    {"summary": "Build the funnel, cohort and P&L scorecard", "epic": "Analytics",
+     "desc": "Funnel, D7/D30 retention, DAU/MAU and unit-economics scorecard, reconciled SQL vs Python.",
+     "accept": "SQL and Python agree; q02 reproduces ~21.8 cost per resolved.",
      "priority": "High", "points": 8, "sprint": "Sprint 2", "labels": "analytics,sql"},
-    {"summary": "Build the unit-economics workbook with live formulas", "epic": "Analytics",
-     "desc": "Excel P&L with editable Inputs and a worked-example sheet.",
-     "accept": "Worked example reproduces 12L/33L/21L; editing an input recalculates.",
-     "priority": "High", "points": 5, "sprint": "Sprint 2", "labels": "analytics,finance"},
-    {"summary": "Explain failures in plain language for first-time users", "epic": "Guardrails",
-     "desc": "Failure explanation intent routes to the mid tier with a plain-language answer.",
-     "accept": "Failure-explanation resolution rate holds; no regulated-answer breach.",
-     "priority": "High", "points": 5, "sprint": "Sprint 2", "labels": "guardrails,ux"},
-    {"summary": "Ship tiered routing and the per-intent policy table", "epic": "Guardrails",
-     "desc": "Route simple intents to the small model; keep disputes on top tier with a higher cap.",
-     "accept": "Dispute resolution preserved; wrong-tier rate ~0%; resolution SLO off red.",
-     "priority": "High", "points": 8, "sprint": "Sprint 3", "labels": "guardrails,cost"},
-    {"summary": "Replay policies in the simulator before rollout", "epic": "Guardrails",
-     "desc": "Replay P0/P1/P2 on identical conversations and show the SLO status.",
-     "accept": "P1/P2/P0 comparison table + sensitivity view produced.",
-     "priority": "Medium", "points": 5, "sprint": "Sprint 3", "labels": "guardrails,simulation"},
+    {"summary": "Tiered model routing by intent", "epic": "Guardrails",
+     "desc": "Route simple intents to the small model behind a canary; keep disputes on top tier.",
+     "accept": "Dispute resolution preserved; wrong-tier rate ~0%; cost per resolved SLO green.",
+     "priority": "Medium", "points": 5, "sprint": "Sprint 3", "labels": "guardrails,cost"},
+    {"summary": "Push nudge when a pending payment settles", "epic": "Experimentation",
+     "desc": "Send a settle-nudge and measure it with a holdout for incremental lift.",
+     "accept": "Holdout attribution reports incremental recovered payments per 1,000 nudges.",
+     "priority": "Medium", "points": 5, "sprint": "Sprint 4", "labels": "experimentation,attribution"},
     {"summary": "Power calculator and A/B readout", "epic": "Experimentation",
      "desc": "Two-proportion sample size and a readout with the ship/no-ship decision rule.",
      "accept": "Power returns ~3,760/arm; readout states a decision and reason.",
-     "priority": "Medium", "points": 5, "sprint": "Sprint 3", "labels": "experimentation"},
-    {"summary": "Holdout-based settle-nudge attribution", "epic": "Experimentation",
-     "desc": "Compare last-touch credit with holdout incremental lift.",
-     "accept": "Reports incremental recovered payments per 1,000 nudges.",
-     "priority": "Medium", "points": 3, "sprint": "Sprint 4", "labels": "experimentation,attribution"},
+     "priority": "Medium", "points": 5, "sprint": "Sprint 4", "labels": "experimentation"},
+    {"summary": "Hindi and regional-language answers", "epic": "Dashboard",
+     "desc": "Serve answers in Hindi and regional languages for low-literacy users.",
+     "accept": "Regional-language answer rate tracked; no English-only drop-off for tier-3 users.",
+     "priority": "Low", "points": 8, "sprint": "Sprint 5", "labels": "dashboard,i18n"},
     {"summary": "Funnel-first Streamlit dashboard", "epic": "Dashboard",
-     "desc": "Tabs: Funnel, Retention, Feature P&L, SLOs & Policies, Experiment, Lending.",
+     "desc": "Six tabs: Funnel, Retention, Feature P&L, SLOs and Policies, Experiment, Lending.",
      "accept": "Loads in <10s; every tab labelled Synthetic, illustrative.",
-     "priority": "Medium", "points": 8, "sprint": "Sprint 4", "labels": "dashboard"},
-    {"summary": "Size the mid-volume merchant lending segment", "epic": "Lending",
-     "desc": "Size segments and recommend the next expansion with risk-ownership note.",
-     "accept": "Reproduces 4,500 loans / 90 cr / 67 per loan; names risk sign-off.",
-     "priority": "Low", "points": 3, "sprint": "Sprint 5", "labels": "lending"},
+     "priority": "Medium", "points": 8, "sprint": "Sprint 5", "labels": "dashboard"},
+    {"summary": "AI document check in lending onboarding", "epic": "Lending",
+     "desc": "AI document checking for the lending onboarding funnel, sized per segment.",
+     "accept": "Reproduces 8,000/4,500/1,680 loans, 120/90/42 cr; names risk sign-off.",
+     "priority": "Low", "points": 3, "sprint": "Sprint 6", "labels": "lending"},
 ]
 
 

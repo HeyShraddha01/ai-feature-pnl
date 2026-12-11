@@ -1,7 +1,7 @@
 -- Question:   Where do users drop off between failure and recovery?
 -- Decision:   Which funnel step to fix first.
 -- JD line:    Conversion rates, drop-offs; SQL proficiency.
--- Technique:  CTEs, conditional aggregation.
+-- Technique:  CTEs, conditional counts by step.
 -- Grain:      One row per funnel step per platform.
 
 WITH jp AS (

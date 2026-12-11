@@ -12,7 +12,7 @@ to store.
 
 ## Information and resources available
 The brief states the principle directly: "No chat text is stored, which is better for
-privacy" (Brief §4 Step 1) and cites the DPDP Act, 2023 (Brief §11). R4 in the build
+privacy" (Brief §6 Step 1) and cites the DPDP Act, 2023 (Brief §17). R4 in the build
 prompt hard-codes the rule. We also know which downstream metrics must still work (all
 of `docs/03_metric_dictionary.md`), so privacy cannot be achieved by simply deleting
 fields the metrics need.

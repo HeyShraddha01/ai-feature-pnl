@@ -31,3 +31,19 @@ def test_repeat_contact_boundaries():
     assert status_for_slo(rc, 0.12) == "green"
     assert status_for_slo(rc, 0.14) == "amber"
     assert status_for_slo(rc, 0.16) == "red"
+
+
+def test_recovery_24h_boundaries():
+    slos = load_slos()
+    rec = _slo(slos, "recovery_24h")
+    assert status_for_slo(rec, 0.32) == "green"
+    assert status_for_slo(rec, 0.28) == "amber"
+    assert status_for_slo(rec, 0.25) == "red"
+
+
+def test_no_p95_latency_slo():
+    # p95 latency is a guardrail (v2 §11.2), not an SLO (v2 §9).
+    slos = load_slos()
+    ids = [s["id"] for s in slos["slos"]]
+    assert "p95_latency_ms" not in ids
+    assert "guardrails" in slos and "p95_latency_ms" in slos["guardrails"]

@@ -1,4 +1,4 @@
-"""Unit economics / P&L (Brief §6-§7.2, ADR 0011).
+"""Unit economics / P&L (Brief §7.2, ADR 0011).
 
 Responsibility: per-feature per-month volume, AI cost, resolved outcomes, cost per
 resolved, value, escalated-case cost, net margin and break-even volume; plus the worked
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-# The worked example from Brief §6 — the simple view, escalation NOT counted.
+# The worked example from Brief §7.2 — the simple view, escalation NOT counted.
 WORKED = dict(conversations=100_000, avg_cost=12.0, resolved=55_000,
               human_cost=60.0, escalation_rate=0.25, escalated_case_cost=60.0)
 
@@ -33,7 +33,7 @@ def unit_model(conversations: float, avg_cost: float, resolved: float, human_cos
 
 
 def worked_example() -> dict:
-    """The Brief §6 worked example: escalation ignored -> ₹21,00,000 net margin."""
+    """The Brief §7.2 worked example: escalation ignored -> ₹21,00,000 net margin."""
     w = WORKED
     return unit_model(w["conversations"], w["avg_cost"], w["resolved"], w["human_cost"],
                       0.0, w["escalated_case_cost"], 0.0)
@@ -41,7 +41,7 @@ def worked_example() -> dict:
 
 def pnl_table(ai_events: pd.DataFrame, outcomes: pd.DataFrame,
               support_costs: pd.DataFrame, fixed_cost: float) -> dict:
-    """The real monthly P&L from data, escalation counted (Brief §6 caveat)."""
+    """The real monthly P&L from data, escalation counted (Brief §7.2 caveat)."""
     sc = support_costs.iloc[0]
     conversations = len(outcomes)
     resolved = int(outcomes.still_resolved_7d.sum())

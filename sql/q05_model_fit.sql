@@ -1,7 +1,7 @@
 -- Question:   How often is a simple status lookup served by the expensive top-tier model?
 -- Decision:   Whether tiered routing would cut cost without hurting simple intents.
 -- JD line:    Cost efficiency; SQL proficiency.
--- Technique:  Conditional aggregation.
+-- Technique:  CASE mapping, ratios.
 -- Grain:      One row.
 
 SELECT

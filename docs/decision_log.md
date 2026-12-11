@@ -47,20 +47,22 @@ Format: `YYYY-MM-DD — Decision · Options considered · Why chosen`
 ## Cross-cutting: companion brief version (affects every phase)
 
 - **2025-12-11 — The build prompt cites `the v2 brief`, but only the
-  v1 concept doc exists (`the v1 brief`, 15 sections,
-  "Status: Concept document, no code yet"). No v2 was found anywhere on disk.** ·
-  Options: (a) stop and ask — not a hard blocker, and the run is meant to be autonomous;
-  (b) proceed using v1 + the build prompt's inline specifications + "own design". ·
-  Chose (b): v1 contains the core content (idea, metric tree, worked example, 4 SLOs,
-  4 policy intents, 9-step process, sources §11, ground rules §14), the build prompt
-  states most concrete numbers inline (calibration targets, ₹21.8/₹21,00,000 worked
-  example, 3,760/arm power calc, 8,000/4,500/1,680 lending, six RICE scores, JD map),
-  and v1 §14 explicitly says structures/metrics/thresholds are "your own design".
-  Where the build prompt says "exactly as Brief §N" but no such detail exists, the
-  deliverable is designed from the brief's principles and marked "designed (v2 brief not
-  available)" in the doc itself. No metric result is invented to look better (R14);
-  every number traces to assumptions.yaml and is labelled synthetic (R1/R3/R6).
-  **AUTONOMOUS DEFAULT — review.**
+  v1 concept doc existed at build time.** · Chose to proceed using v1 + the build
+  prompt's inline specifications + "own design" (v1 §14 says structures/metrics/thresholds
+  are "your own design"). Everything designed on that basis was marked "designed (v2
+  brief not available)". **AUTONOMOUS DEFAULT — review.**
+- **2025-12-11 (follow-up) — v2 is now available at
+  `the v2 brief`, and every "designed" item was
+  reconciled against it.** · Updated to v2: the 7-step journey (§4), event taxonomy
+  object-action names (§5.1), metric dictionary framing (§5.2), SQL query names and
+  order q01–q11 (§8), the five SLOs — recovery SLO replaces p95 latency, which is now a
+  §11.2 guardrail (§9), the A/B test card secondaries (§11.2), lending segments and the
+  flat ₹20 check-cost funnel (§12), the four user stories (§13.2), the six RICE items
+  with v2 reach/impact/confidence/effort (§13.3), the Now/Next/Later roadmap (§13.4) and
+  the JD matrix section numbers (§16). "Brief §N" cross-references were re-pointed at v2
+  section numbers (§7.2 worked example, §9 SLOs, §11.1 release gate, §17 sources, §20
+  ground rules). One deliberate keep: `docs/03_metric_dictionary.md` remains a superset
+  of v2 §5.2 (economics + guardrail metrics added), justified there.
 
 ## Phase 3
 

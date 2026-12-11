@@ -1,6 +1,6 @@
 # 06 — SLOs and guardrail policies
 
-> **Synthetic, illustrative.** SLO thresholds are placeholders (Brief §7: "own design");
+> **Synthetic, illustrative.** SLO thresholds are placeholders (Brief §9 (illustrative, own design));
 > sources to justify them are `TODO(source)` in `docs/assumptions_readme.md`.
 
 ## Economic SLOs (config/slos.yaml)
@@ -35,4 +35,4 @@ consequences; a status lookup gets the cheap model because it does not.
 
 1. The **simulation** (ADR 0008) replays the same conversations under a policy.
 2. The **SLO rules** (ADR 0006) colour the resulting metrics red/amber/green.
-3. A policy that turns any guardrail red does not ship (Brief §9 release gate).
+3. A policy that turns any guardrail red does not ship (Brief §11.1 release gate).

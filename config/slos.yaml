@@ -1,7 +1,8 @@
 # config/slos.yaml
-# Economic SLOs and red/amber/green status rules (Brief §9; 5th SLO designed — v2 §9
-# unavailable, see docs/decision_log.md). `direction` is lower_is_better or
-# higher_is_better; amber is a band beyond the target before red.
+# Economic SLOs and red/amber/green status rules (v2 Brief §9). `direction` is
+# lower_is_better or higher_is_better; amber is a band beyond the target before red.
+# The 24h-recovery SLO is new in v2 so a cost target can never be met by making users
+# give up. p95 latency is a release-gate guardrail (v2 §11.2), not an SLO.
 
 slos:
   - id: cost_per_resolved
@@ -16,6 +17,12 @@ slos:
     target: 0.55          # green >= 55%
     amber_buffer: 0.05    # amber down to 50%, red below
 
+  - id: recovery_24h
+    name: 24 h payment recovery rate
+    direction: higher_is_better
+    target: 0.30          # green >= 30% of help conversations
+    amber_buffer: 0.03    # amber down to 27%, red below
+
   - id: repeat_contact_rate
     name: Repeat-contact rate
     direction: lower_is_better
@@ -28,8 +35,9 @@ slos:
     target: 0.03          # green <= 3%
     amber_buffer: 0.02    # amber up to 5%, red beyond
 
-  - id: p95_latency_ms
-    name: p95 latency (ms)
+# Release-gate guardrails (v2 §11.2): must-not-regress metrics for the A/B readout.
+guardrails:
+  p95_latency_ms:
     direction: lower_is_better
-    target: 3000.0        # green <= 3000 ms
-    amber_buffer_pct: 0.5 # amber up to 4500 ms, red beyond
+    target: 3000.0
+    amber_buffer_pct: 0.5

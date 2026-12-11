@@ -26,27 +26,24 @@ worth what it costs and keeps it inside agreed economic limits (Brief §1).
 | Guardrails | Share capped (loop/token) | ≤ 3% (SLO) |
 | Guardrails | Wrong-tier simple intents | ~8% → 0% after routing |
 
-## User stories (with acceptance criteria)
+## User stories (with acceptance criteria) — v2 §13.2
 
-1. **First-time UPI user** — *As a first-time user on a low-end phone, I want a
-   plain-language explanation of why my payment failed and confirmation my money is
-   safe, so I don't have to guess.*
-   - AC: failure-explanation intent returns a plain-language answer; resolution rate for
-     this intent holds within the SLO.
+1. **User whose payment failed** — *As a user whose payment failed, I want to know if
+   money left my account and how to get it back, so that I stop worrying.*
+   - AC: debit status and refund timeline are answered within 3 s (p95), in plain
+     language, with no jargon.
 
-2. **Regular user** — *As a regular UPI user, I want the assistant to resolve my failed
-   payment in as few turns as possible, so I can retry or move on.*
-   - AC: status-lookup conversations are served by the small model and resolve in ≤ 3
-     turns before handoff.
+2. **User** — *As a user, I want a safe one-tap retry, so that I do not pay twice.*
+   - AC: the retry button is hidden until the debit status is known; a retry never
+     duplicates a payment.
 
-3. **Analyst** — *As an analyst, I want journey_id present on ≥99% of AI events and every
-   journey to have an outcome, so the per-journey P&L is trustworthy.*
-   - AC: `sql/q11` reports ≥99% coverage and 100% outcome match.
+3. **Product manager** — *As a PM, I want each AI call to carry a journey_id, so that I
+   can join cost to outcome.*
+   - AC: `journey_id` is present on ≥99% of AI events (checked by `sql/q11`).
 
-4. **Product manager** — *As a PM, I want to replay any guardrail policy and see its
-   cost/resolution/SLO impact, so I ship only changes that keep us inside the SLOs.*
-   - AC: the simulator produces a P0/P1/P2 comparison and a sensitivity view; a policy
-     that turns a guardrail red is not shipped.
+4. **Support lead** — *As a support lead, I want loops handed to a human after three
+   same-intent turns, so that users are not stuck in a loop.*
+   - AC: a loop is detected and handed off; repeat-contact rate stays ≤ 12%.
 
 ## Out of scope
 

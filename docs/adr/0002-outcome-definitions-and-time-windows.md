@@ -10,9 +10,9 @@ the north-star metric (net margin) would count value that never materialised.
 
 ## Information and resources available
 The brief defines the value side as "resolution rate (still resolved after 7 days)",
-escalation, repeat-contact, and abandonment (Brief §6), and describes joining cost "to
+escalation, repeat-contact, and abandonment (Brief §7.2), and describes joining cost "to
 what happened next: resolved, escalated, abandoned, or contacted again within 7 days"
-(Brief §4 Step 3). The 24-hour recovery figure (≈30%) is used later as the A/B primary
+(Brief §6 Step 3). The 24-hour recovery figure (≈30%) is used later as the A/B primary
 metric. No data exists yet; these are definitions.
 
 ## Constraints

@@ -10,8 +10,8 @@ into a single cost-per-outcome number that a finance partner can audit.
 
 ## Information and resources available
 At Phase 1 we have the brief's worked example (₹12,00,000 cost ÷ 55,000 resolutions =
-₹21.8, Brief §6) and a telemetry contract being written that must carry `journey_id` on
-every cost and outcome event (Brief §4 Step 1). No data generator or metrics code exists
+₹21.8, Brief §7.2) and a telemetry contract being written that must carry `journey_id` on
+every cost and outcome event (Brief §6 Step 1). No data generator or metrics code exists
 yet. The only analytics tooling committed so far is DuckDB (SQL) and pandas.
 
 ## Constraints

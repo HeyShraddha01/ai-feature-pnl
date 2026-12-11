@@ -1,4 +1,4 @@
--- Question:   Do help users transact again (D30) more than non-help users?
+-- Question:   Do help users keep transacting at D7 and D30 versus non-help users?
 -- Decision:   Whether a retention lift exists (directional only — self-selection caveat).
 -- JD line:    Retention, cohorts.
 -- Technique:  CTEs, LEFT JOIN, conditional aggregation.

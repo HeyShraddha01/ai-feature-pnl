@@ -40,7 +40,7 @@ def test_python_matches_sql_funnel(generated_data):
     outcomes = _read(generated_data, "outcomes")
     users = _read(generated_data, "users")
     py = funnel_table(payments, outcomes, users).set_index("platform").sort_index()
-    sql = _sql(generated_data, "q01_funnel_dropoff.sql").set_index("platform").sort_index()
+    sql = _sql(generated_data, "q01_funnel_conversion.sql").set_index("platform").sort_index()
     for col in ("failed_pending", "help_entries", "resolved_7d", "recovered_24h"):
         assert (py[col] == sql[col]).all(), f"funnel column {col} drifted: {py[col]} vs {sql[col]}"
 
@@ -49,7 +49,7 @@ def test_python_matches_sql_retention(generated_data):
     payments = _read(generated_data, "payments")
     outcomes = _read(generated_data, "outcomes")
     py = d30_retention(payments, outcomes).set_index("grp").sort_index()
-    sql = _sql(generated_data, "q06_retention_cohorts.sql").set_index("grp").sort_index()
+    sql = _sql(generated_data, "q06_cohort_retention.sql").set_index("grp").sort_index()
     assert (py.cohort_users == sql.cohort_users).all()
     assert (py.d30_transacting == sql.d30_transacting).all()
 
@@ -67,6 +67,6 @@ def test_python_matches_sql_frequency(generated_data):
     payments = _read(generated_data, "payments")
     outcomes = _read(generated_data, "outcomes")
     py = frequency_before_after(payments, outcomes)
-    sql = _sql(generated_data, "q08_frequency.sql").iloc[0]
+    sql = _sql(generated_data, "q08_txn_frequency.sql").iloc[0]
     assert abs(py["avg_txns_before_failure"] - sql.avg_txns_before_failure) < 0.01
     assert abs(py["avg_txns_after_failure"] - sql.avg_txns_after_failure) < 0.01

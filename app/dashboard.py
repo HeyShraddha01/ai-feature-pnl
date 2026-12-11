@@ -106,13 +106,12 @@ def _slos_and_policies(d, slos, policies):
     st.dataframe(cmp.round(2), width="stretch")
 
     base = replay_under_policy(ai, outcomes, "P2", cfg)
-    p95 = ai.latency_ms.quantile(0.95)
     metrics = {
         "cost_per_resolved": float(base.new_cost.sum()) / int(base.still_resolved_7d.sum()),
         "resolution_rate_7d": float(base.still_resolved_7d.mean()),
+        "recovery_24h": float(base.recovered_24h.mean()),
         "repeat_contact_rate": float(base.repeat_contact_7d.sum()) / max(int((base.outcome == "resolved").sum()), 1),
         "share_capped": float(base.capped.mean()),
-        "p95_latency_ms": float(p95),
     }
     status = slo_statuses(metrics, slos)
     st.dataframe(status, width="stretch")
@@ -133,7 +132,7 @@ def _experiment(d, slos):
 
 def _lending(a):
     st.header("Lending sizing — Synthetic, illustrative")
-    sizing = segment_sizing(a["lending_segments"])
+    sizing = segment_sizing(a["lending_segments"], a["lending_ai_check_cost_inr"])
     st.dataframe(sizing, width="stretch")
     st.info(recommendation(sizing))
 

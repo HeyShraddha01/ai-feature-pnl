@@ -136,16 +136,15 @@ def stage_simulate() -> None:
     cmp.to_csv(out_dir / "policy_comparison.csv", index=False)
 
     status_rows = []
-    p95 = ai.latency_ms.quantile(0.95)
     for policy in ("P0", "P1", "P2"):
         base = replay_under_policy(ai, outcomes, policy, policies)
         resolved = int(base.still_resolved_7d.sum())
         metrics = {
             "cost_per_resolved": float(base.new_cost.sum()) / resolved,
             "resolution_rate_7d": float(base.still_resolved_7d.mean()),
+            "recovery_24h": float(base.recovered_24h.mean()),
             "repeat_contact_rate": float(base.repeat_contact_7d.sum()) / max(int((base.outcome == "resolved").sum()), 1),
             "share_capped": float(base.capped.mean()),
-            "p95_latency_ms": float(p95),
         }
         st = slo_statuses(metrics, slos)
         st["policy"] = policy
@@ -199,8 +198,8 @@ def stage_sizing() -> None:
     from src.sizing.segments import recommendation, segment_sizing, sizing_sensitivity
 
     a = load_assumptions()
-    sizing = segment_sizing(a["lending_segments"])
-    sens = sizing_sensitivity(a["lending_segments"])
+    sizing = segment_sizing(a["lending_segments"], a["lending_ai_check_cost_inr"])
+    sens = sizing_sensitivity(a["lending_segments"], a["lending_ai_check_cost_inr"])
     out = pathlib.Path("outputs")
     sizing.to_csv(out / "lending_sizing.csv", index=False)
     sens.to_csv(out / "lending_sensitivity.csv", index=False)

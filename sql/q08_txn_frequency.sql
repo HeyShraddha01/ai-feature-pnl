@@ -1,4 +1,4 @@
--- Question:   Does transaction frequency change before vs after a failed payment (help users)?
+-- Question:   Does transaction frequency recover after a failure?
 -- Decision:   Whether helping a user keeps them transacting.
 -- JD line:    Frequency.
 -- Technique:  CTEs, aggregation.

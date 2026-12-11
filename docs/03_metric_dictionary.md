@@ -1,20 +1,21 @@
 # 03 — Metric dictionary
 
-Source: Brief §6 (metric tree) and §7 (economic SLOs), plus the KPI scorecard groups
-(Adoption, Experience, Business impact, Economics, Guardrails). Every metric below is
-provably computable from `config/event_taxonomy.yaml` — the proof table is at the end.
-North star: **net margin per AI feature per month**.
+Source: v2 Brief §5.2 (metric dictionary), §7 (metric tree / KPI scorecard) and §9
+(economic SLOs), plus the scorecard groups (Adoption, Experience, Business impact,
+Economics, Guardrails). Every metric below is provably computable from
+`config/event_taxonomy.yaml` (the telemetry layer, v2 §5.1) and the data model (v2 §14);
+the proof table is at the end. North star: **net margin per AI feature per month**.
 
 ## A. Adoption
 
 | Metric | Formula | Numerator | Denominator | Grain | JD line served |
 |--------|---------|-----------|-------------|-------|----------------|
-| Help entry rate | help_entry ÷ failed+pending attempts | `help_entry` rows | `payment_attempt` with `status ∈ {failed, pending}` | per period | conversion, drop-offs |
-| Conversation start rate | journeys with ≥1 turn ÷ help_entry | distinct `ai_turn.journey_id` | `help_entry` rows | per period | activation, drop-offs |
+| Help entry rate | help_entry_tapped ÷ failure+pending screens | `help_entry_tapped` rows | `payment_failed` + `payment_pending` rows | per period | conversion, drop-offs |
+| Conversation start rate | ai_conversation_started ÷ help_entry_tapped | distinct `ai_conversation_started.journey_id` | `help_entry_tapped` rows | per period | activation, drop-offs |
 | Assistant DAU | distinct users with ≥1 AI turn/day | distinct `user_id` (via `journey_id`) | — | per day | DAU/MAU |
 | Assistant MAU | distinct users with ≥1 AI turn/month | distinct `user_id` (via `journey_id`) | — | per month | DAU/MAU |
 | Assistant DAU/MAU | DAU ÷ MAU | DAU | MAU | per month | DAU/MAU, stickiness |
-| Help activation | users with ≥1 resolved journey ÷ help users | distinct `user_id` with `outcome=resolved` | distinct `user_id` with `help_entry` | per month | activation |
+| Activation (24 h) | users whose payment succeeds within 24 h of first help ÷ help users | distinct `user_id` with `payment_success` within 24 h | distinct `user_id` with `help_entry_tapped` | per month | activation |
 
 ## B. Experience
 
@@ -30,10 +31,10 @@ North star: **net margin per AI feature per month**.
 
 | Metric | Formula | Numerator | Denominator | Grain | JD line |
 |--------|---------|-----------|-------------|-------|---------|
-| 24h recovery rate | recovered ÷ help conversations | `recovered_24h = true` | distinct `journey_id` with `help_entry` | per month | A/B primary, growth |
-| D30 transacting retention (help) | D30 actives ÷ cohort | users transacting 30d later | matched help cohort | cohort | retention, cohorts |
-| D30 transacting retention (matched non-help) | D30 actives ÷ cohort | users transacting 30d later | matched non-help cohort | cohort | retention (assumed effect — see note) |
-| Transaction frequency Δ | post-failure freq ÷ pre-failure freq | payment_attempt post-failure | payment_attempt pre-failure | per user | frequency |
+| 24h recovery rate | payment_success within 24 h ÷ help conversations | `payment_success.days_since_failure <= 1` | distinct `journey_id` with `help_entry_tapped` | per month | A/B primary, growth |
+| D7 transacting retention (help vs non-help) | D7 actives ÷ cohort | `txn_completed.days_since_failure <= 7` | matched cohort | cohort | retention, cohorts |
+| D30 transacting retention (help vs non-help) | D30 actives ÷ cohort | `txn_completed.days_since_failure <= 30` | matched cohort | cohort | retention, cohorts (assumed effect — see note) |
+| Transaction frequency Δ | post-failure freq ÷ pre-failure freq | `txn_completed` post-failure | `txn_completed` pre-failure | per user | frequency |
 
 ## D. Economics
 
@@ -59,17 +60,17 @@ North star: **net margin per AI feature per month**.
 
 | Metric | Reads these taxonomy fields | Requires join? |
 |--------|------------------------------|----------------|
-| Help entry rate | `payment_attempt.status`, `help_entry.journey_id` | no |
-| Conversation start rate | `help_entry.journey_id`, `ai_turn.journey_id` | help_entry ⋈ ai_turn |
-| Assistant DAU / MAU / DAU:MAU | `ai_turn.journey_id`, `ai_turn` → `help_entry.user_id` | ai_turn ⋈ help_entry |
-| Help activation | `help_entry.user_id`, `outcome.outcome` | help_entry ⋈ outcome |
+| Help entry rate | `payment_failed`/`payment_pending.journey_id`, `help_entry_tapped.journey_id` | no |
+| Conversation start rate | `help_entry_tapped.journey_id`, `ai_conversation_started.journey_id` | help_entry_tapped ⋈ ai_conversation_started |
+| Assistant DAU / MAU / DAU:MAU | `ai_conversation_started.journey_id`, `journey → user_id` | ai_conversation_started ⋈ payments |
+| Activation (24 h) | `payment_success.user_id`, `payment_success.days_since_failure` | help_entry_tapped ⋈ payment_success |
 | Resolution rate | `outcome.still_resolved_7d` | no |
 | Escalation / abandonment rate | `outcome.outcome` | no |
 | Repeat-contact rate | `outcome.repeat_contact_7d`, `outcome.outcome` | no |
 | p95 latency | `ai_turn.latency_ms` | no |
-| 24h recovery rate | `outcome.recovered_24h` | no |
-| D30 retention (help vs non-help) | `payment_attempt.ts`, `payment_attempt.user_id` | self-join over time |
-| Transaction frequency Δ | `payment_attempt.ts`, `payment_attempt.user_id` | no |
+| 24h recovery rate | `payment_success.days_since_failure` | no |
+| D7/D30 retention (help vs non-help) | `txn_completed.user_id`, `txn_completed.days_since_failure` | self-join over time |
+| Transaction frequency Δ | `txn_completed.user_id`, `txn_completed.ts` | no |
 | Total AI cost / cost per resolved | `ai_turn.cost_inr`, `outcome.still_resolved_7d` | ai_turn ⋈ outcome |
 | Value created / escalation cost / margin | `outcome.still_resolved_7d`, `outcome.outcome`, `support_costs.*` | outcome ⋈ support_costs (month) |
 | Break-even volume | `ai_turn.cost_inr`, `outcome.still_resolved_7d`, `support_costs.*`, `assumptions.fixed_tooling_cost` | as margin |
@@ -86,9 +87,12 @@ chat text (ADR 0003).
 
 - **Retention is assumed, not discovered.** The D30 retention gap between help and
   matched non-help users is a **config value** in `assumptions.yaml` (R5), because help
-  users self-select and observational data cannot prove causality (Brief §14). The
+  users self-select and observational data cannot prove causality (Brief §20). The
   dictionary records it as a metric to *display*, not a result to *claim*.
+- **D7 retention is specified but not simulated.** The synthetic generator models a
+  30-day follow-up window (`txn_completed.days_since_failure ≤ 30`); a D7 window is in
+  the dictionary for completeness (v2 §5.2) but has no rows in the synthetic data.
 - **Cost per resolved outcome ≈ ₹21.8** is the worked-example anchor: ₹12,00,000 total
-  AI cost ÷ 55,000 resolved outcomes (Brief §6).
+  AI cost ÷ 55,000 resolved outcomes (Brief §7.2).
 - All numbers shown downstream carry the label **"Synthetic, illustrative"** (R3) and are
   "under stated assumptions" (R6).

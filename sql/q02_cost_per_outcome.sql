@@ -1,7 +1,7 @@
--- Question:   What does one resolved outcome cost in AI spend?
+-- Question:   What does each resolved outcome cost, by feature and month?
 -- Decision:   Whether the AI feature earns its cost at the current resolution rate.
 -- JD line:    Unit economics; SQL proficiency.
--- Technique:  Aggregation over a join.
+-- Technique:  Joins, aggregates, safe division.
 -- Grain:      One row (monthly).
 
 WITH cost AS (
