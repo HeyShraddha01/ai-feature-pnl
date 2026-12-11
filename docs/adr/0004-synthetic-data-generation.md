@@ -1,6 +1,6 @@
 # ADR 0004: How synthetic data is generated and kept honest
 Status: accepted
-Phase: 2   Commit: <hash, filled in after commit>
+Phase: 2   Commit: 39283f0
 
 ## Problem
 The prototype must be reproducible and must never leak real data, but its numbers must

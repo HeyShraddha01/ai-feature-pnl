@@ -13,6 +13,9 @@ JD row.
 | Define and track KPIs | `docs/03_metric_dictionary.md`, `config/` | every metric with formula, grain, JD line, and a proof it is computable | metrics designed before data exists |
 | GA4, Firebase, Mixpanel, Amplitude | `docs/02_telemetry_contract.md` (tool mapping) | event → tool name mapping | analytics-tool literacy |
 | Data privacy | `config/event_taxonomy.yaml`, `tests/test_config_validation.py`, `docs/adr/0003-*.md` | no-PII schema enforced by a test | DPDP Act thinking (R4) |
+| SQL and independent analysis | `sql/` (Phase 3) | — | pending |
+| Data analysis; financial services context | `src/generate/generate.py`, `config/assumptions.yaml`, `tests/test_calibration.py` | reproducible synthetic dataset calibrated to the brief's worked example | synthetic data proves itself via documented assumptions (R1/R5) |
+| Finance collaboration | `src/metrics/join.py`, `docs/adr/0004-*.md` | cost joined to outcome per journey; concentration made visible | the P&L answers "which conversations lose money" |
 
-> Incremental entries for Phases 0–1. The full JD row × artefact matrix is completed in
+> Incremental entries through Phase 2. The full JD row × artefact matrix is completed in
 > Phase 10 and checked against Brief §16.

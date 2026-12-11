@@ -1,6 +1,6 @@
 # ADR 0010: Per-journey join of cost to outcome (supersedes ADR 0001)
 Status: accepted
-Phase: 2   Commit: <hash, filled in after commit>
+Phase: 2   Commit: 78def93
 
 ## Problem
 The monthly join (ADR 0001 v1) reproduces the worked example (total cost ÷ total
