@@ -35,7 +35,12 @@ def _noop(name: str) -> None:
 
 def stage_data() -> None:
     """Generate synthetic Parquet into data/ from config/assumptions.yaml (Phase 2)."""
-    _noop("data")
+    from src.generate.generate import generate_all
+
+    print("[run] data: generating synthetic Parquet into data/")
+    summary = generate_all()
+    for name, count in summary.items():
+        print(f"[run] data:   {name}: {count} rows")
 
 
 def stage_sql() -> None:
