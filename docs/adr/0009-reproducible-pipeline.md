@@ -1,6 +1,6 @@
 # ADR 0009: Reproducible pipeline and verification
 Status: accepted
-Phase: 0   Commit: c7c449e
+Phase: 0   Commit: 74af2fc
 
 ## Problem
 A hiring panel should be able to rerun the entire prototype live, and the candidate

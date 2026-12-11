@@ -1,6 +1,6 @@
 # ADR 0002: What counts as success (outcome definitions and time windows)
 Status: accepted
-Phase: 1   Commit: c20bb99
+Phase: 1   Commit: 8c5ff61
 
 ## Problem
 "Resolved" sounds objective but is not: a user can be marked resolved in the moment and

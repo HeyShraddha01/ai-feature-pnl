@@ -1,6 +1,6 @@
 # ADR 0014: The dashboard is a one-look story with progressive disclosure
 Status: accepted
-Phase: followup-2 (Part B)   Commit: 7a03913
+Phase: followup-2 (Part B)   Commit: 541e59a
 
 ## Problem
 A hiring manager opens the dashboard with no context and ~30 seconds of attention. The

@@ -1,6 +1,6 @@
 # ADR 0007: One global token cap for every intent (simple version)
 Status: superseded by ADR 0012
-Phase: 6   Commit: dd277cc
+Phase: 6   Commit: 134933c
 
 ## Problem
 AI cost has a long tail (ADR 0010/q03: the top 10% drive ~42% of cost). To bound that

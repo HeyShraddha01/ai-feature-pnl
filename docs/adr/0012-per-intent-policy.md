@@ -1,11 +1,11 @@
 # ADR 0012: Per-intent policy table and tiered routing (supersedes ADR 0007)
 Status: accepted
-Phase: 6   Commit: dd277cc
+Phase: 6   Commit: 134933c
 
 ## Commit and evidence note (follow-up)
 
 ADR 0007 (the global cap) and this ADR 0012 (the per-intent policy) were committed
-together in `dd277cc`, not in separate commits. Section 3.4 asked for the two commits to
+together in `134933c`, not in separate commits. Section 3.4 asked for the two commits to
 be separate; this note records the gap rather than rewriting history.
 
 The evidence for the global cap's limit is the P0/P1/P2 simulation output

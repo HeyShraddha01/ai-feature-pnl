@@ -1,8 +1,8 @@
 # ADR 0003: What is and is not logged (privacy in the event schema)
 Status: accepted
-Phase: 1   Commit: c20bb99
+Phase: 1   Commit: 8c5ff61
 
-> **v2 note (commit 47db7c9):** v2 §5.1 expanded the taxonomy to 13 object-action events
+> **v2 note (commit f07bccf):** v2 §5.1 expanded the taxonomy to 13 object-action events
 > and added user properties (`user_segment`, `language`, `city_tier`). The privacy rules
 > are unchanged: ids are opaque, amounts are banded (`amount_band`), no free text.
 

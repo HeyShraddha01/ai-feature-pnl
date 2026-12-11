@@ -1,9 +1,9 @@
 # ADR 0013: The P&L is measured against a no-AI counterfactual
 Status: accepted
-Phase: followup-2 (Part A)   Commit: e5ad5e5
+Phase: followup-2 (Part A)   Commit: eb7d995
 
 ## Problem
-Commit `14c38fe` (and ADR 0004) charged the AI feature the full `escalated_case_cost`
+Commit `006be3c` (and ADR 0004) charged the AI feature the full `escalated_case_cost`
 (₹150) for every escalation, and assumed every resolved user would otherwise have
 contacted support. Both are double-counting: without the AI, escalated cases reach a
 human anyway, so the ₹150 exists in *both* worlds; and not every user the AI resolves
@@ -44,7 +44,7 @@ The full view is the **incremental** P&L versus a no-AI baseline:
 
 `unit_model` computes the incremental margin; `baseline_model` renders the no-AI world.
 This ADR supersedes the escalation reasoning in ADR 0004 (that text is retained, not
-deleted, for history). Commit `14c38fe` is the version being replaced.
+deleted, for history). Commit `006be3c` is the version being replaced.
 
 ## Where it lives
 `config/assumptions.yaml` (`support_costs.escalation_overhead_cost`,

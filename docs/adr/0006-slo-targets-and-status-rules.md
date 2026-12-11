@@ -1,8 +1,8 @@
 # ADR 0006: How a metric turns into a decision (SLO targets and status rules)
 Status: accepted
-Phase: 6   Commit: 8da7fde
+Phase: 6   Commit: 57ac056
 
-> **v2 note (commit 47db7c9):** v2 redefined the SLO set. There are now **five** SLOs —
+> **v2 note (commit f07bccf):** v2 redefined the SLO set. There are now **five** SLOs —
 > cost per resolved, resolution (7-day), 24 h recovery, repeat-contact, share-capped —
 > and **p95 latency is a release-gate *guardrail* (v2 §11.2), not an SLO**. The 24 h
 > recovery SLO is new in v2 so a cost target can never be met by making users give up.

@@ -1,6 +1,6 @@
 # ADR 0015: Synthetic data is generated at startup, not committed
 Status: accepted
-Phase: followup-2 (Part C)   Commit: 00e8001
+Phase: followup-2 (Part C)   Commit: 9870de0
 
 ## Problem
 The dashboard needs ~2.4 M rows of synthetic data across ten Parquet tables. Committing

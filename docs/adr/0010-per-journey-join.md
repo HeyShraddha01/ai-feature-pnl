@@ -1,8 +1,8 @@
 # ADR 0010: Per-journey join of cost to outcome (supersedes ADR 0001)
 Status: accepted
-Phase: 2   Commit: 78def93
+Phase: 2   Commit: e4b6fe2
 
-> **v2 note (commit 47db7c9):** v2 §5.1 renamed the event set (13 object-action events);
+> **v2 note (commit f07bccf):** v2 §5.1 renamed the event set (13 object-action events);
 > the value side is `payment_success` / `txn_completed`, joined back to the `outcomes`
 > data-model table (v2 §14). The join is still `ai_turn` → outcome record on
 > `journey_id`, so this ADR's decision is unchanged.

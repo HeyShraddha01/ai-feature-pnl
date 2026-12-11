@@ -1,6 +1,6 @@
 # ADR 0011: SQL is the source of truth for metric definitions, Python cross-checks
 Status: accepted
-Phase: 4   Commit: 90a7fee
+Phase: 4   Commit: e6b2681
 
 ## Problem
 The pandas-only version (ADR 0005) let "resolution rate" be defined two ways —

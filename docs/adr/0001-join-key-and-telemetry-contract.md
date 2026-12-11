@@ -1,8 +1,8 @@
 # ADR 0001: How cost, app behaviour and outcomes are joined (simple monthly version)
 Status: superseded by ADR 0010
-Phase: 1   Commit: c20bb99
+Phase: 1   Commit: 8c5ff61
 
-> **v2 note (commit 47db7c9):** v2 §5.1 replaced the single `outcome` event with a
+> **v2 note (commit f07bccf):** v2 §5.1 replaced the single `outcome` event with a
 > 13-event object-action taxonomy; the value side is now the `payment_success` /
 > `txn_completed` events, joined back to the `outcomes` data-model table (v2 §14). The
 > join key (`journey_id`) is unchanged, so this ADR's decision still holds.
