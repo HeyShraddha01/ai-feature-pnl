@@ -152,7 +152,36 @@ def stage_simulate() -> None:
 
 def stage_experiment() -> None:
     """Power calc, A/B readout and holdout attribution (Phase 7)."""
-    _noop("experiment")
+    import pathlib
+
+    import pandas as pd
+
+    from src.config import load_slos
+    from src.experiment.attribution import attribute_nudge
+    from src.experiment.power import sample_size_two_proportions
+    from src.experiment.readout import experiment_readout
+
+    outcomes = pd.read_parquet("data/outcomes.parquet")
+    payments = pd.read_parquet("data/payments.parquet")
+    assignments = pd.read_parquet("data/experiment_assignments.parquet")
+    ai = pd.read_parquet("data/ai_events.parquet")
+    nudges = pd.read_parquet("data/nudges.parquet")
+
+    n_per_arm = sample_size_two_proportions(0.30, 0.33)
+    readout = experiment_readout(outcomes, payments, assignments, ai, load_slos())
+    attrib = attribute_nudge(nudges)
+
+    out = pathlib.Path("outputs")
+    lines = [
+        f"power: {n_per_arm} users per arm (baseline 30%, MDE 3pp, alpha 0.05, power 0.8)",
+        f"readout: {readout['decision']} — {readout['reason']}",
+        f"readout: control recovery {readout['primary']['p1']:.3f} vs treatment {readout['primary']['p2']:.3f}",
+        f"attribution: last-touch {attrib['last_touch_recovered_per_1000']:.1f} vs incremental "
+        f"{attrib['incremental_recovered_per_1000']:.1f} recovered per 1000 nudges "
+        f"(holdout baseline {attrib['holdout_recovery_rate']:.3f})",
+    ]
+    (out / "experiment_readout.txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
 
 
 def stage_sizing() -> None:
