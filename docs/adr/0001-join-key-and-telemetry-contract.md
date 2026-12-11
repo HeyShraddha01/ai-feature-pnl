@@ -1,6 +1,6 @@
 # ADR 0001: How cost, app behaviour and outcomes are joined (simple monthly version)
 Status: accepted
-Phase: 1   Commit: <hash, filled in after commit>
+Phase: 1   Commit: c20bb99
 
 ## Problem
 To compute "what did this AI feature cost per useful outcome", the spend (AI calls) and

@@ -7,8 +7,12 @@ JD row.
 | JD line (paraphrased) | Artefact (file path) | What it proves | Rationale |
 |-----------------------|----------------------|----------------|-----------|
 | Agile delivery with engineering | `run.py`, `Makefile` | one-command, stage-ordered pipeline | a live-demo rerun and per-phase staging is the delivery discipline |
+| Requirement gathering | `docs/01_problem_personas_journey.md` | problem statement, 3 personas, 7-step journey, drop-off hypotheses | requirements before measurement |
+| Working with engineering | `config/event_taxonomy.yaml`, `docs/02_telemetry_contract.md` | one-page telemetry contract with owners, types, tool mapping | the PM defines *what* is measurable; engineering defines *how* |
 | SQL and independent analysis | `sql/` (Phase 3) | — | pending |
-| Define and track KPIs | `config/`, `src/metrics/` (Phases 1, 4) | — | pending |
+| Define and track KPIs | `docs/03_metric_dictionary.md`, `config/` | every metric with formula, grain, JD line, and a proof it is computable | metrics designed before data exists |
+| GA4, Firebase, Mixpanel, Amplitude | `docs/02_telemetry_contract.md` (tool mapping) | event → tool name mapping | analytics-tool literacy |
+| Data privacy | `config/event_taxonomy.yaml`, `tests/test_config_validation.py`, `docs/adr/0003-*.md` | no-PII schema enforced by a test | DPDP Act thinking (R4) |
 
-> Phase 0 skeleton entries only. The full JD row × artefact matrix is completed in
+> Incremental entries for Phases 0–1. The full JD row × artefact matrix is completed in
 > Phase 10 and checked against Brief §16.

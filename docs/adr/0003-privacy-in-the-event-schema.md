@@ -1,6 +1,6 @@
 # ADR 0003: What is and is not logged (privacy in the event schema)
 Status: accepted
-Phase: 1   Commit: <hash, filled in after commit>
+Phase: 1   Commit: c20bb99
 
 ## Problem
 A payment-failure assistant sees sensitive data: who paid whom, how much, and what the
