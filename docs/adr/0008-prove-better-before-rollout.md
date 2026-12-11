@@ -37,7 +37,9 @@ readout and holdout attribution — which completes this ADR.
 
 ## Where it lives
 `src/simulate/replay.py` (`compare_policies`, `replay_under_policy`, `sensitivity_dispute_cutoff`),
-`config/policies.yaml`, `src/metrics/slo.py`.
+`src/experiment/power.py` (`sample_size_two_proportions`), `src/experiment/readout.py`
+(`experiment_readout`, `two_proportion_test`), `src/experiment/attribution.py`
+(`attribute_nudge`), `config/policies.yaml`, `src/metrics/slo.py`.
 
 ## Consequences
 Gets easier: a policy change can be triaged in seconds with no traffic risk. Gets harder:

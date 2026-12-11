@@ -1,8 +1,7 @@
 # 07 — Simulation and experiment readout
 
 > **Synthetic, illustrative.** The simulation replays synthetic conversations "under
-> stated assumptions" (R6) — it is a directional comparison, never a proven real-world
-> result. (The experiment half of this doc is completed in Phase 7.)
+> stated assumptions" (R6) — a directional comparison, never a proven real-world result.
 
 ## Policy simulation (the demo centrepiece)
 
@@ -16,36 +15,58 @@ The same 100k conversations are replayed under three policies:
 
 | Metric | P0 | P1 | P2 |
 |--------|-----|-----|-----|
-| AI cost | ₹12.0L | ₹7.1L | ₹7.5L |
-| Cost per resolved outcome | ₹21.9 | ₹14.5 | ₹14.6 |
-| Resolution rate (7-day) | 55% | 49% | 51% |
-| Escalation rate | 25% | 31% | 29% |
-| Share capped | 0% | 24% | 18% |
+| AI cost | ₹12.1L | ₹7.2L | ₹7.5L |
+| Cost per resolved outcome | ₹22.0 | ₹14.5 | ₹14.6 |
+| Resolution rate (7-day) | 55.0% | 49.3% | 51.5% |
+| Escalation rate | 24.9% | 30.6% | 28.4% |
+| Share capped | 0% | 24.2% | 17.5% |
 | Resolution SLO | amber | **red** | amber |
 | Share-capped SLO | green | **red** | **red** |
 
 **Reading it.** P1 cuts cost ~40% but the global cap truncates dispute conversations
-mid-answer (57.5% of disputes capped; dispute resolution falls to 37%), which is why the
-resolution SLO goes red. P2 keeps the same cost cut but routes simple intents to the
-small model and gives disputes a higher cap, so dispute resolution recovers to 54% and
-the resolution SLO stays off red. **P2 is the recommended policy.**
+mid-answer (57.5% of disputes capped; dispute resolution falls to 36.6%), which is why
+the resolution SLO goes red. P2 keeps the cost cut but routes simple intents to the small
+model and gives disputes a higher cap, so dispute resolution recovers to 54.4% and the
+resolution SLO stays off red. **P2 is the recommended policy.** (ADR 0007 → 0012.)
 
 ### The assumption that matters
 
-The whole P1-vs-P2 conclusion rests on one config value: how often a truncated dispute
-escalates (`truncation_escalation_prob.dispute_money_lost`). The sensitivity view varies
-it:
+The P1-vs-P2 conclusion rests on one config value: how often a truncated dispute
+escalates (`truncation_escalation_prob.dispute_money_lost`). `run.py simulate` writes
+`outputs/policy_sensitivity.csv`; across the range 0.1–0.9 P2 still resolves at least as
+well as P1, so the ranking is robust to this assumption.
 
-| dispute escalation prob | P1 resolution | P2 resolution | P2 beats P1? |
-|-------------------------|---------------|---------------|--------------|
-| 0.1 | … | … | yes |
-| 0.6 | … | … | yes |
-| 0.9 | … | … | yes |
+## Experiment readout (A/B)
 
-Even at the extreme (every truncated dispute escalates), P2 still resolves at least as
-well as P1 — so the ranking is robust to this assumption. (Exact values are produced by
-`run.py simulate` and written to `outputs/`.)
+### Power
 
-## Experiment readout (Phase 7)
+`sample_size_two_proportions(0.30, 0.33, alpha=0.05, power=0.8)` returns **3,763 users
+per arm** (Brief §11.2: about 3,760) to detect a 3-point lift in 24h recovery.
 
-Completed in Phase 7: power calculation, the A/B readout and holdout attribution.
+### Readout (simulated at the required sample size)
+
+| Line | Value |
+|------|-------|
+| Primary (24h recovery): control vs treatment | 30.1% vs 33.0% |
+| Difference (95% CI) | +2.9pp, significant (p < 0.001) |
+| Cost-per-resolved SLO (treatment) | green (≈ ₹22) |
+| p95 latency SLO | green (≈ 2607 ms) |
+| Duplicate-debit complaints / wrong-answer rate | not metered in synthetic data — `TODO(source)` |
+| **Decision** | **ship** — primary improves significantly and no guardrail is red |
+
+The decision rule (Brief §9): ship only if the primary improves significantly **and** no
+guardrail is red; roll back on any red guardrail during canary.
+
+## Campaign attribution (settle-nudge)
+
+Last-touch vs holdout, per 1,000 nudges:
+
+| Method | Recovered per 1,000 nudges |
+|--------|----------------------------|
+| Last-touch (naive) | 262.7 |
+| Holdout-based incremental | **59.0** |
+
+Last-touch over-credits ~4.4× because it counts recoveries that would have happened
+anyway (the holdout baseline is 20.4%). Only the holdout-based 59.0 recovered per 1,000
+nudges is attributable to the nudge. This is why attribution must separate **credit**
+from **lift**.
