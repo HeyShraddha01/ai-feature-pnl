@@ -45,7 +45,37 @@ def stage_data() -> None:
 
 def stage_sql() -> None:
     """Run sql/q01..q11 through DuckDB and write outputs/sql_results/ (Phase 3)."""
-    _noop("sql")
+    import duckdb
+    import pathlib
+
+    out = pathlib.Path("outputs/sql_results")
+    out.mkdir(parents=True, exist_ok=True)
+    con = duckdb_connection()
+    for path in sorted(pathlib.Path("sql").glob("q*.sql")):
+        sql = path.read_text()
+        result = con.execute(sql).df()
+        name = path.stem.split("_", 1)[0]
+        result.to_csv(out / f"{name}.csv", index=False)
+        print(f"[run] sql: {path.name} -> {out / (name + '.csv')} ({len(result)} rows)")
+
+
+def duckdb_connection(data_dir: str = "data"):
+    """Return a DuckDB connection with data/*.parquet registered as views (ADR 0009).
+
+    The SQL files reference the views by name, so the query bodies stay portable to a
+    warehouse; only the view registration is DuckDB-specific.
+    """
+    import duckdb
+
+    con = duckdb.connect()
+    tables = (
+        "users", "payments", "app_events", "ai_events", "outcomes",
+        "support_costs", "experiment_assignments", "nudges", "merchants",
+        "lending_applications",
+    )
+    for name in tables:
+        con.execute(f"CREATE OR REPLACE VIEW {name} AS SELECT * FROM read_parquet('{data_dir}/{name}.parquet')")
+    return con
 
 
 def stage_metrics() -> None:
