@@ -1,0 +1,4 @@
+# Dev-only tools, NOT needed to run the project. Do not add to requirements.txt.
+# Installed into .venv for history cleanup (Part E) and screenshot capture (Part B).
+git-filter-repo==2.47.0   # git history rewrite (Part E)
+playwright==1.55.0        # headless screenshot of the dashboard (Part B)
