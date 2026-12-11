@@ -10,7 +10,7 @@ error handling, security/privacy and scale notes.
 | `python3 run.py data` | `src.generate.generate.generate_all()` → 10 Parquet tables in `data/` |
 | `python3 run.py all` | runs `data → sql → metrics → excel → simulate → experiment → sizing → app → test` in order (ADR 0009) |
 | `python3 -m pytest` | `tests/` (calibration, privacy, sql-vs-python, worked example, slo, simulation, power, sizing, rice, adr, config, smoke) |
-| `.venv/bin/python -m streamlit run app/dashboard.py` | `app/dashboard.py` → six tabs, each labelled "Synthetic, illustrative" |
+| `.venv/bin/python -m streamlit run app/dashboard.py` | `app/dashboard.py` → Screen 1 (30-second read) + seven detail tabs, each labelled "Synthetic, illustrative" |
 
 ## Module map
 
