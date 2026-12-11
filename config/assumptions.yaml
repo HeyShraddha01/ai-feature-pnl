@@ -95,12 +95,16 @@ outcomes:
 
 support_costs:
   human_cost_per_contact: 60.0    # INR avoided per resolution (value side, Brief §7.2)
-  escalated_case_cost: 150.0      # INR of one human-handled escalated case (a dispute
-                                  # needs a senior agent + investigation, so ~2.5x the
-                                  # simple contact). Justified independently of the
-                                  # result, NOT tuned to make the P&L positive.
-                                  # TODO(source): cite a CX cost-per-contact / dispute
-                                  # handling benchmark and replace this placeholder.
+  escalated_case_cost: 150.0      # INR of one human-handled escalated case in the NO-AI
+                                  # BASELINE (a dispute needs a senior agent + investigation).
+                                  # This exists in both worlds, so it cancels in the
+                                  # incremental view (ADR 0013). TODO(source).
+  escalation_overhead_cost: 30.0  # INR of EXTRA handling time when a case escalates after
+                                  # a failed AI attempt (~20% of the ₹150 case cost). This is
+                                  # the incremental escalation cost (ADR 0013). TODO(source).
+  contact_propensity: 0.6         # share of resolved users who would otherwise have
+                                  # contacted support; avoided cost = resolved x propensity
+                                  # x ₹60 (ADR 0013). TODO(source).
 
 economics:
   fixed_tooling_cost: 100000.0    # fixed monthly cost of AI tooling/monitoring (Brief §7.2 cost side)

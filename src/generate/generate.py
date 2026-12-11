@@ -318,6 +318,8 @@ def _gen_support_costs(a: dict) -> pd.DataFrame:
         "month": ["2025-01"],
         "human_cost_per_contact": [sc["human_cost_per_contact"]],
         "escalated_case_cost": [sc["escalated_case_cost"]],
+        "escalation_overhead_cost": [sc["escalation_overhead_cost"]],
+        "contact_propensity": [sc["contact_propensity"]],
     })
 
 

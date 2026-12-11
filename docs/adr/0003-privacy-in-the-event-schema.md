@@ -2,6 +2,10 @@
 Status: accepted
 Phase: 1   Commit: c20bb99
 
+> **v2 note (commit 47db7c9):** v2 §5.1 expanded the taxonomy to 13 object-action events
+> and added user properties (`user_segment`, `language`, `city_tier`). The privacy rules
+> are unchanged: ids are opaque, amounts are banded (`amount_band`), no free text.
+
 ## Problem
 A payment-failure assistant sees sensitive data: who paid whom, how much, and what the
 user said. If the telemetry contract logs chat text, names, phone numbers, VPAs or

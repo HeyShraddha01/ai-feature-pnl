@@ -29,8 +29,8 @@ def kpi_scorecard(
     resolved = int(outcomes.still_resolved_7d.sum())
     escalated = int((outcomes.outcome == "escalated").sum())
     abandoned = int((outcomes.outcome == "abandoned").sum())
-    value = resolved * float(sc.human_cost_per_contact)
-    escalation_cost = escalated * float(sc.escalated_case_cost)
+    value = resolved * float(sc.contact_propensity) * float(sc.human_cost_per_contact)
+    escalation_cost = escalated * float(sc.escalation_overhead_cost)
     net_margin = value - ai_cost - escalation_cost
 
     # Concentration + wrong tier
@@ -55,9 +55,9 @@ def kpi_scorecard(
         ("Business impact", "D30 retention lift (assumed)", round(help_ret - non_help_ret, 2), "assumed, not causal (R6)"),
         ("Economics", "Total AI cost (INR)", round(ai_cost, 0), "sum of ai_events.cost_inr"),
         ("Economics", "Cost per resolved outcome", round(ai_cost / resolved, 2), "anchor ~21.8"),
-        ("Economics", "Value created (INR)", round(value, 0), "resolved x human cost avoided"),
-        ("Economics", "Escalated-case cost (INR)", round(escalation_cost, 0), "escalated x case cost"),
-        ("Economics", "Net margin (INR)", round(net_margin, 0), "value - AI cost - escalation"),
+        ("Economics", "Value created (INR, avoided)", round(value, 0), "resolved x propensity x human cost"),
+        ("Economics", "Escalation overhead cost (INR)", round(escalation_cost, 0), "escalated x overhead (incremental)"),
+        ("Economics", "Net margin (INR, incremental)", round(net_margin, 0), "value - AI cost - overhead"),
         ("Guardrails", "Wrong-tier simple intents", round(wrong_tier, 3), "~8% baseline"),
         ("Guardrails", "Top-10% cost share", round(float(top10), 3), "35-45% target"),
     ]

@@ -33,9 +33,22 @@ def test_excel_pnl_uses_live_formulas(tmp_path):
     wb = load_workbook(path, data_only=False)
     ws = wb["P&L"]
     # The P&L cells must be formulas referencing the Inputs sheet (editable), not values.
-    assert ws["B3"].value == "=Inputs!B2*Inputs!B3"
-    assert ws["B8"].value == "=B6-B3-B7-Inputs!B8"
-    assert ws["B9"].value == "=B6-B3"  # worked-example margin, no escalation
+    assert ws["B3"].value == "=Inputs!B2*Inputs!B4"    # resolved outcomes
+    assert ws["B6"].value == "=B3*Inputs!B9*Inputs!B5"  # value (avoided) = resolved x propensity x human
+    assert ws["B9"].value == "=B6-B4-B7-B8"             # incremental net margin
+    assert ws["B10"].value == "=B3*Inputs!B5-B4"        # worked-example margin, no escalation
+
+
+def test_excel_baseline_sheet_shows_both_worlds(tmp_path):
+    path = build_workbook(tmp_path / "unit_economics.xlsx")
+    wb = load_workbook(path, data_only=False)
+    assert "No-AI baseline" in wb.sheetnames
+    ws = wb["No-AI baseline"]
+    # escalated cases cost the same in both worlds; overhead only in the AI world.
+    assert ws["B3"].value == "=Inputs!B2*Inputs!B6*Inputs!B7"
+    assert ws["C3"].value == "=Inputs!B2*Inputs!B6*Inputs!B7"
+    assert ws["C4"].value == "=Inputs!B2*Inputs!B6*Inputs!B8"
+    assert ws["B8"].value == "=B7-C7"  # net saving
 
 
 def test_excel_inputs_are_blue(tmp_path):

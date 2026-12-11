@@ -77,11 +77,11 @@ def slide_pnl(d):
     sc = kpi_scorecard(d["payments"], d["app_events"], d["ai_events"],
                        d["outcomes"], d["support_costs"]).set_index("metric")
     vals = {"Total AI cost (INR)": sc.loc["Total AI cost (INR)", "value"],
-            "Value created (INR)": sc.loc["Value created (INR)", "value"],
-            "Net margin (INR)": sc.loc["Net margin (INR)", "value"]}
+            "Value created (INR, avoided)": sc.loc["Value created (INR, avoided)", "value"],
+            "Net margin (INR, incremental)": sc.loc["Net margin (INR, incremental)", "value"]}
     fig, ax = plt.subplots(figsize=(9, 4.5))
     ax.bar(vals.keys(), vals.values(), color=["#B22222", "#2E8B57", "#1F3A5F"])
-    ax.set_title("Feature P&L (with escalation)")
+    ax.set_title("Feature P&L (incremental vs no-AI baseline)")
     _save(fig, "04_pnl.png")
 
 

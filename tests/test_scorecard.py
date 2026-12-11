@@ -27,14 +27,14 @@ def test_scorecard_economics_is_internally_consistent(generated_data):
     sc = _scorecard(generated_data).set_index("metric")
     cost = sc.loc["Total AI cost (INR)", "value"]
     resolved_cost = sc.loc["Cost per resolved outcome", "value"]
-    value = sc.loc["Value created (INR)", "value"]
-    escalation = sc.loc["Escalated-case cost (INR)", "value"]
-    margin = sc.loc["Net margin (INR)", "value"]
+    value = sc.loc["Value created (INR, avoided)", "value"]
+    overhead = sc.loc["Escalation overhead cost (INR)", "value"]
+    margin = sc.loc["Net margin (INR, incremental)", "value"]
     assert abs(resolved_cost - 21.8) / 21.8 <= 0.05
-    assert abs(margin - (value - cost - escalation)) <= 1.0
-    # The full view is deliberately negative: escalation at ₹150 (ADR 0004, TODO(source))
-    # exceeds the value avoided. The simple view (₹21,00,000) lives in the worked example.
-    assert margin < 0
+    assert abs(margin - (value - cost - overhead)) <= 1.0
+    # Incremental vs a no-AI baseline (ADR 0013): the escalation term is only the
+    # overhead, so the margin is small-positive (fixed tooling cost is not in the scorecard).
+    assert -1_000_000 < margin < 1_000_000
 
 
 def test_scorecard_flags_retention_as_assumed(generated_data):

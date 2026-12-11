@@ -2,6 +2,11 @@
 Status: accepted
 Phase: 2   Commit: 78def93
 
+> **v2 note (commit 47db7c9):** v2 §5.1 renamed the event set (13 object-action events);
+> the value side is `payment_success` / `txn_completed`, joined back to the `outcomes`
+> data-model table (v2 §14). The join is still `ai_turn` → outcome record on
+> `journey_id`, so this ADR's decision is unchanged.
+
 ## Problem
 The monthly join (ADR 0001 v1) reproduces the worked example (total cost ÷ total
 resolutions ≈ ₹21.8) but cannot say *which* intents or conversations lose money. A PM

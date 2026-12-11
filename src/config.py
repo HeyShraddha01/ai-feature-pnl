@@ -65,8 +65,11 @@ def load_assumptions() -> dict:
         if tier not in a["tokens_mean"]:
             raise ConfigError(f"{fname}: tokens_mean missing tier '{tier}'")
     _require(a, "support_costs", (dict,), fname)
-    for k in ("human_cost_per_contact", "escalated_case_cost"):
+    for k in ("human_cost_per_contact", "escalated_case_cost",
+              "escalation_overhead_cost", "contact_propensity"):
         _require(a["support_costs"], k, (int, float), fname)
+    if not (0.0 <= a["support_costs"]["contact_propensity"] <= 1.0):
+        raise ConfigError(f"{fname}: support_costs.contact_propensity must be in [0, 1]")
     _require(a, "economics", (dict,), fname)
     _require(a["economics"], "fixed_tooling_cost", (int, float), fname)
     _require(a, "experiment", (dict,), fname)

@@ -90,8 +90,9 @@ def _pnl(d):
                        d["outcomes"], d["support_costs"])
     econ = sc[sc.category == "Economics"]
     st.dataframe(econ[["metric", "value", "note"]], width="stretch")
-    st.caption("Worked example (no escalation) is ₹21,00,000 net margin; the P&L above "
-               "counts escalation (see 05_unit_economics.md).")
+    st.caption("Incremental view vs a no-AI baseline (ADR 0013): value = resolved × "
+               "propensity × ₹60, escalation = escalated × overhead. The brief's simple "
+               "worked example (no escalation) stays ₹21,00,000 net margin — see 05_unit_economics.md.")
 
 
 def _slos_and_policies(d, slos, policies):
