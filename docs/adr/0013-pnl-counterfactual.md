@@ -1,6 +1,6 @@
 # ADR 0013: The P&L is measured against a no-AI counterfactual
 Status: accepted
-Phase: followup-2 (Part A)   Commit: (filled after Part E rewrite)
+Phase: followup-2 (Part A)   Commit: e5ad5e5
 
 ## Problem
 Commit `14c38fe` (and ADR 0004) charged the AI feature the full `escalated_case_cost`
