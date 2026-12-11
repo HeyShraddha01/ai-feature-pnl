@@ -79,8 +79,26 @@ def duckdb_connection(data_dir: str = "data"):
 
 
 def stage_metrics() -> None:
-    """Compute funnel/cohort/KPI metrics and cross-check against SQL (Phase 4)."""
-    _noop("metrics")
+    """Compute funnel/cohort/KPI metrics and write the scorecard (Phase 4)."""
+    import pathlib
+
+    import pandas as pd
+
+    from src.metrics.scorecard import kpi_scorecard
+
+    d = pathlib.Path("data")
+    tables = {
+        name: pd.read_parquet(d / f"{name}.parquet")
+        for name in ("payments", "app_events", "ai_events", "outcomes", "support_costs")
+    }
+    scorecard = kpi_scorecard(
+        tables["payments"], tables["app_events"], tables["ai_events"],
+        tables["outcomes"], tables["support_costs"],
+    )
+    out = pathlib.Path("outputs/kpi_scorecard.csv")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    scorecard.to_csv(out, index=False)
+    print(f"[run] metrics: wrote {out} ({len(scorecard)} KPIs)")
 
 
 def stage_excel() -> None:
